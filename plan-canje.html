@@ -93,7 +93,7 @@
           <span class="material-symbols-outlined text-base">arrow_back</span>
           <span class="hidden sm:inline">Volver a la Tienda</span>
         </a>
-        <a id="nav-wa-btn" href="https://wa.me/573001234567?text=Hola%20RedCover%2C%20quiero%20asesor%C3%ADa%20sobre%20el%20Plan%20Canje" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5">
+        <a id="nav-wa-btn" href="https://wa.me/573118332776?text=Bienvenido%20a%20REDCOVER" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5">
           <span class="material-symbols-outlined text-base">chat</span>
           <span class="hidden sm:inline">Asesor WhatsApp</span>
         </a>
@@ -331,7 +331,7 @@
 
   <!-- Scripts -->
   <script src="src/data/catalog.js?v=2"></script>
-  <script src="src/js/modules/utils.js?v=6"></script>
+  <script src="src/js/modules/utils.js?v=7"></script>
   <script>
     // Inicialización del Cotizador Oficial de Plan Canje
     (function() {
@@ -362,10 +362,12 @@
       const summaryCondition = document.getElementById('summary-condition-text');
       const navWaBtn = document.getElementById('nav-wa-btn');
 
-      let waPhone = (cms && cms.whatsappNumber) ? cms.whatsappNumber : '573001234567';
+      let waPhone = (cms && cms.whatsappNumber && cms.whatsappNumber !== '573001234567')
+        ? cms.whatsappNumber
+        : (typeof OFFICIAL_WA_NUMBER !== 'undefined' ? OFFICIAL_WA_NUMBER : '573118332776');
       const refreshWaHref = () => {
         if (navWaBtn) {
-          navWaBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent('Hola RedCover Colombia 👋 Quiero asesoría sobre el Plan Canje.')}`;
+          navWaBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent('Bienvenido a REDCOVER')}`;
         }
       };
       refreshWaHref();

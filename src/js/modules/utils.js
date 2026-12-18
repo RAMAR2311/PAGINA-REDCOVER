@@ -177,3 +177,103 @@ function calculateRetomaValue(baseValue, batteryDeduction = 0, conditionFactor =
   const factor = Number(conditionFactor) || 1.0;
   return Math.max(0, Math.round(base * factor) - deduction);
 }
+
+const OFFICIAL_WA_NUMBER = '573118332776';
+const OFFICIAL_WA_DISPLAY = '+57 311 833 2776';
+const OFFICIAL_TIKTOK_URL = 'https://www.tiktok.com/@redcover_1?_r=1&_t=ZS-9CL4IRgVkAc';
+const OFFICIAL_INSTAGRAM_URL = 'https://www.instagram.com/redcover_1?hvrq=MWhmODc5OHg3cXV3MQ%3D%3D&utm_source=qr';
+
+function getActiveWhatsappNumber() {
+  if (typeof cmsData !== 'undefined' && cmsData && cmsData.whatsappNumber && cmsData.whatsappNumber !== '573001234567') {
+    return cmsData.whatsappNumber;
+  }
+  return OFFICIAL_WA_NUMBER;
+}
+
+function openOfficialWhatsApp(encodedMsg = 'Bienvenido%20a%20REDCOVER') {
+  const phone = getActiveWhatsappNumber();
+  window.open(`https://wa.me/${phone}?text=${encodedMsg}`, '_blank');
+}
+
+function normalizeCartItem(item) {
+  if (!item || typeof item !== 'object') return null;
+  const label = String(item.title || item.name || 'Producto RedCover');
+  const count = Math.max(1, parseInt(item.qty ?? item.quantity, 10) || 1);
+  return {
+    id: item.id || null,
+    title: label,
+    name: label,
+    price: Number(item.price) || 0,
+    qty: count,
+    quantity: count,
+    img: item.img || 'assets/img/iphone-pro.png',
+    color: item.color || undefined,
+    capacity: item.capacity || undefined
+  };
+}
+
+function readUnifiedCart() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('redcover_cart') || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw.map(normalizeCartItem).filter(Boolean);
+  } catch (e) {
+    return [];
+  }
+}
+
+function writeUnifiedCart(items) {
+  try {
+    const normalized = Array.isArray(items) ? items.map(normalizeCartItem).filter(Boolean) : [];
+    localStorage.setItem('redcover_cart', JSON.stringify(normalized));
+    return normalized;
+  } catch (e) {
+    return [];
+  }
+}
+
+function migrateLegacyCMSData(data) {
+  if (!data || typeof data !== 'object') return data;
+  if (!data.whatsappNumber || data.whatsappNumber === '573001234567') {
+    data.whatsappNumber = OFFICIAL_WA_NUMBER;
+  }
+  if (Array.isArray(data.stores)) {
+    data.stores = data.stores.map(store => {
+      if (!store || typeof store !== 'object') return store;
+      if (!store.phone || store.phone === '+57 300 123 4567' || store.phone === '+57 300 000 0000') {
+        return { ...store, phone: OFFICIAL_WA_DISPLAY };
+      }
+      return store;
+    });
+  }
+  if (typeof data.topbarText === 'string' && data.topbarText.includes('Envío Asegurado Gratis')) {
+    data.topbarText = data.topbarText.replace(
+      'Envío Asegurado Gratis',
+      'Retiro en tienda (Locales 136 y 197) + envío coordinado por WhatsApp'
+    );
+  }
+  if (data.offersHeader && data.offersHeader.stockAlert === 'Unidades Limitadas con Envío Hoy') {
+    data.offersHeader.stockAlert = 'Retiro o Envío WhatsApp';
+  }
+  if (Array.isArray(data.offers)) {
+    data.offers = data.offers.map(off => {
+      if (off && off.topTag === 'Envío Gratis Hoy') {
+        return { ...off, topTag: 'Retiro o Envío WhatsApp' };
+      }
+      return off;
+    });
+  }
+  if (Array.isArray(data.faqs)) {
+    data.faqs = data.faqs.map(faq => {
+      if (faq && faq.id === 'faq-envios' && typeof faq.answer === 'string' && (faq.answer.includes('póliza blindada') || faq.answer.includes('envíos asegurados'))) {
+        return {
+          ...faq,
+          question: '¿Cómo funciona la entrega y los envíos en RedCover?',
+          answer: 'Ofrecemos retiro en tienda en nuestras sedes de San Andresito de la 38 — C.C. Caribe, Locales 136 y 197 (Lun a Sáb 9:30 AM - 7:30 PM | Dom y Festivos 10:00 AM - 5:00 PM) + envío coordinado directamente por WhatsApp (+57 311 833 2776) a Bogotá y toda Colombia.'
+        };
+      }
+      return faq;
+    });
+  }
+  return data;
+}

@@ -21,7 +21,7 @@ async function run() {
   const sandbox = { window: {}, localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, sessionStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } };
   vm.createContext(sandbox);
   vm.runInContext(
-    utilsSrc + '\nthis.__retoma = { version: RETOMA_LIST_VERSION, devices: DEFAULT_RETOMA_DEVICES };',
+    utilsSrc + '\nthis.__retoma = { version: RETOMA_LIST_VERSION, devices: DEFAULT_RETOMA_DEVICES }; this.__migrate = migrateLegacyCMSData;',
     sandbox
   );
 
@@ -35,7 +35,7 @@ async function run() {
       return;
     }
 
-    const cmsData = res.rows[0].cms_data || {};
+    const cmsData = sandbox.__migrate(res.rows[0].cms_data || {});
     cmsData.canjeConfig = {
       version,
       badge: 'Renovación Inteligente RedCover',

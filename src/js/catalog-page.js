@@ -98,6 +98,13 @@
       }
 
       if (data) {
+        const navWaBtn = document.getElementById('nav-wa-btn');
+        if (navWaBtn) {
+          const remoteWa = (data.cmsData && data.cmsData.whatsappNumber && data.cmsData.whatsappNumber !== '573001234567')
+            ? data.cmsData.whatsappNumber
+            : OFFICIAL_WA_NUMBER;
+          navWaBtn.href = `https://wa.me/${remoteWa}?text=${encodeURIComponent('Bienvenido a REDCOVER')}`;
+        }
         let changed = false;
         if (data.exists && Array.isArray(data.devices) && data.devices.length > 0) {
           devices = data.devices;
@@ -135,12 +142,12 @@
     }
   }
 
-  // Carrito de compras
-  let cart = JSON.parse(localStorage.getItem('redcover_cart') || '[]');
+  // Carrito de compras (unificado con index.html y configuracion.html)
+  let cart = typeof readUnifiedCart === 'function' ? readUnifiedCart() : JSON.parse(localStorage.getItem('redcover_cart') || '[]');
   function updateCartCounter() {
     const badge = document.getElementById('cart-counter-badge');
     if (badge) {
-      const totalCount = cart.reduce((acc, item) => acc + (item.quantity || 1), 0);
+      const totalCount = cart.reduce((acc, item) => acc + (Number(item.qty ?? item.quantity) || 1), 0);
       badge.innerText = totalCount;
     }
   }
@@ -639,28 +646,39 @@
     const item = masterList.find(i => i.id === accId);
     if (!item) return;
 
-    const existing = cart.find(c => c.id === item.id);
+    const existing = cart.find(c => c.id === item.id || c.title === item.title || c.name === item.title);
     if (existing) {
-      existing.quantity = (existing.quantity || 1) + 1;
+      const nextQty = (Number(existing.qty ?? existing.quantity) || 1) + 1;
+      existing.qty = nextQty;
+      existing.quantity = nextQty;
     } else {
-      cart.push({
+      const entry = {
         id: item.id,
+        title: item.title,
         name: item.title,
         price: item.cleanPrice,
         img: item.img,
+        qty: 1,
         quantity: 1,
         color: 'Original',
         capacity: 'Estándar'
-      });
+      };
+      cart.push(typeof normalizeCartItem === 'function' ? normalizeCartItem(entry) : entry);
     }
 
-    localStorage.setItem('redcover_cart', JSON.stringify(cart));
+    if (typeof writeUnifiedCart === 'function') {
+      cart = writeUnifiedCart(cart);
+    } else {
+      localStorage.setItem('redcover_cart', JSON.stringify(cart));
+    }
     updateCartCounter();
     showToast(`¡${item.title} agregado a tu bolsa!`);
   };
 
   window.chatWhatsAppItem = function(title, price) {
-    const waPhone = (cmsInner && cmsInner.whatsappNumber) ? cmsInner.whatsappNumber : '573001234567';
+    const waPhone = (cmsInner && cmsInner.whatsappNumber && cmsInner.whatsappNumber !== '573001234567')
+      ? cmsInner.whatsappNumber
+      : (typeof getActiveWhatsappNumber === 'function' ? getActiveWhatsappNumber() : '573118332776');
     const msg = `Hola RedCover Colombia 👋 Estoy interesado en el siguiente equipo:%0A` +
       `📱 Producto: ${title}%0A` +
       `💰 Precio: ${formatCOP(price)}%0A%0A` +

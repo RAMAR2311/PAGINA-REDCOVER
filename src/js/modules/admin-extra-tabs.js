@@ -24,8 +24,8 @@ const DEFAULT_CMS_FAQS = [
   },
   {
     id: 'faq-envios',
-    question: '¿Hacen envíos fuera de Bogotá y qué respaldo tienen?',
-    answer: 'Sí, realizamos envíos asegurados a toda Colombia con póliza blindada contra todo riesgo hasta tus manos. Si estás en Bogotá puedes visitarnos, probar tu equipo y recogerlo en nuestras sedes de San Andresito de la 38 — C.C. Caribe, Locales 136 y 197 (Lun a Sáb 9:30 AM - 7:30 PM | Dom y Festivos 10:00 AM - 5:00 PM).'
+    question: '¿Cómo es el retiro en tienda y los envíos fuera de Bogotá?',
+    answer: 'Puedes retirar tu equipo sin costo en nuestras tiendas de Bogotá (San Andresito de la 38 — C.C. Caribe, Locales 136 y 197, Lun a Sáb 9:30 AM - 7:30 PM | Dom y Festivos 10:00 AM - 5:00 PM) o coordinar el envío a cualquier ciudad de Colombia directamente con tu asesor por WhatsApp.'
   },
   {
     id: 'faq-financiacion',

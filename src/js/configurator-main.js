@@ -3328,17 +3328,23 @@
       bagItems: []
     };
 
-    // Cargar Carrito desde localStorage
+    // Cargar Carrito desde localStorage (unificado con index.html y catalogo.html)
     function loadSavedCart() {
       try {
+        if (typeof readUnifiedCart === 'function') {
+          productState.bagItems = readUnifiedCart();
+          return;
+        }
         const saved = localStorage.getItem('redcover_cart');
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) {
             productState.bagItems = parsed.map(item => ({
+              title: item.title || item.name,
               name: item.title || item.name,
               price: item.price,
-              qty: item.qty || 1,
+              qty: item.qty || item.quantity || 1,
+              quantity: item.qty || item.quantity || 1,
               img: item.img
             }));
           }
@@ -3350,11 +3356,16 @@
 
     function syncCartToStorage() {
       try {
+        if (typeof writeUnifiedCart === 'function') {
+          productState.bagItems = writeUnifiedCart(productState.bagItems);
+          return;
+        }
         const toSave = productState.bagItems.map(item => ({
-          title: item.name,
-          name: item.name,
+          title: item.title || item.name,
+          name: item.name || item.title,
           price: item.price,
-          qty: item.qty,
+          qty: item.qty || item.quantity || 1,
+          quantity: item.qty || item.quantity || 1,
           img: item.img
         }));
         localStorage.setItem('redcover_cart', JSON.stringify(toSave));
@@ -3974,7 +3985,8 @@
         `🏷️ *Saldo estimado a pagar:* ${encodeURIComponent(formatCOP(finalPrice))}%0A%0A` +
         `📍 *Entrega Presencial:* Entiendo que la entrega física y peritaje se realiza en sus oficinas en Bogotá (San Andresito de la 38 C.C. Caribe Locales 136 o 197).%0A¿En qué horario puedo acercarme para el peritaje y entrega?`;
 
-      window.open(`https://wa.me/573001234567?text=${msg}`, '_blank');
+      const waPhone = typeof getActiveWhatsappNumber === 'function' ? getActiveWhatsappNumber() : '573118332776';
+      window.open(`https://wa.me/${waPhone}?text=${msg}`, '_blank');
     }
 
     function sendFinancingWhatsAppRequest() {
@@ -3987,9 +3999,10 @@
         `💾 *Configuración:* ${encodeURIComponent(activeVariant.label)}%0A` +
         `🎨 *Acabado:* ${encodeURIComponent(activeColor.name)}%0A` +
         `💰 *Valor total:* ${encodeURIComponent(formatCOP(finalPrice))}%0A%0A` +
-        `📍 *Sede de retiro preferida:* San Andresito de la 38 C.C. Caribe Locales 136 o 197 (o Envío a domicilio).%0A¿Podrían indicarme los requisitos para la aprobación de crédito? Muchas gracias.`;
+        `📍 *Modalidad de entrega:* Retiro en San Andresito de la 38 C.C. Caribe Locales 136 o 197, o envío coordinado por WhatsApp.%0A¿Podrían indicarme los requisitos para la aprobación de crédito? Muchas gracias.`;
 
-      window.open(`https://wa.me/573001234567?text=${msg}`, '_blank');
+      const waPhone = typeof getActiveWhatsappNumber === 'function' ? getActiveWhatsappNumber() : '573118332776';
+      window.open(`https://wa.me/${waPhone}?text=${msg}`, '_blank');
     }
 
     function sendCustomWhatsAppQuote() {
@@ -3997,7 +4010,8 @@
       const activeColor = deviceColors[selectedColorIdx] || { name: 'Estándar' };
       const finalPrice = Math.max(0, activeVariant.price - productState.tradeInDiscount);
       const msg = `Hola RedCover Colombia 👋 Deseo asesoría personalizada para adquirir el *${encodeURIComponent(currentDevice.title)}* (${encodeURIComponent(activeVariant.label)}, ${encodeURIComponent(activeColor.name)}) con valor de ${encodeURIComponent(formatCOP(finalPrice))}.`;
-      window.open(`https://wa.me/573001234567?text=${msg}`, '_blank');
+      const waPhone = typeof getActiveWhatsappNumber === 'function' ? getActiveWhatsappNumber() : '573118332776';
+      window.open(`https://wa.me/${waPhone}?text=${msg}`, '_blank');
     }
 
     function addToBag() {
@@ -4153,7 +4167,7 @@
         return `• ${i.name} (x${i.qty}) - ${formatCOP(i.price * i.qty)}`;
       }).join('%0A');
 
-      const waPhone = (typeof cmsData !== 'undefined' && cmsData.whatsappNumber) ? cmsData.whatsappNumber : '573001234567';
+      const waPhone = typeof getActiveWhatsappNumber === 'function' ? getActiveWhatsappNumber() : '573118332776';
       const msg = `Hola RedCover Colombia 👋 Deseo *PAGAR AHORA* mi pedido:%0A%0A` +
         `👤 *DATOS DEL CLIENTE:*%0A` +
         `• Nombre: ${encodeURIComponent(name)}%0A` +
@@ -4184,8 +4198,9 @@
         `🚚 *Entrega:* ${encodeURIComponent(lastConfirmedOrder.delivery)} (${encodeURIComponent(lastConfirmedOrder.address)})%0A` +
         `🛍️ *Artículos:*%0A${itemsText}%0A` +
         `💰 *Total Pagado:* ${encodeURIComponent(formatCOP(lastConfirmedOrder.total))}%0A%0A` +
-        `Quedo atento al número de guía asegurada y factura electrónica.`;
-      window.open(`https://wa.me/573001234567?text=${msg}`, '_blank');
+        `Quedo atento para coordinar la entrega y factura electrónica.`;
+      const waPhone = typeof getActiveWhatsappNumber === 'function' ? getActiveWhatsappNumber() : '573118332776';
+      window.open(`https://wa.me/${waPhone}?text=${msg}`, '_blank');
     }
 
     function scrollToConfig() {
@@ -4388,7 +4403,7 @@
               <p class="text-gray-600">Calibración True Tone oficial y piezas originales para iPhone, iPad, Mac y Apple Watch.</p>
             </div>
           </div>
-          <a href="https://wa.me/573001234567?text=Hola%20RedCover%2C%20necesito%20agendar%20una%20cita%20de%20Soporte%20T%C3%A9cnico%20Apple" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 rounded-full crimson-btn text-white text-xs font-bold">
+          <a href="https://wa.me/${OFFICIAL_WA_NUMBER}?text=Hola%20RedCover%2C%20necesito%20agendar%20una%20cita%20de%20Soporte%20T%C3%A9cnico%20Apple" target="_blank" class="inline-flex items-center gap-2 px-5 py-3 rounded-full crimson-btn text-white text-xs font-bold">
             <span class="material-symbols-outlined text-sm">calendar_month</span> Agendar Cita Técnica por WhatsApp
           </a>
         `
@@ -4401,7 +4416,7 @@
           <ul class="text-xs text-gray-700 space-y-2 mb-4">
             <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 text-base">verified</span> Cobertura nacional e internacional Apple por 12 meses.</li>
             <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 text-base">verified</span> Equipos 100% libres de operador y homologados en Colombia.</li>
-            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 text-base">verified</span> Póliza de envío blindado contra todo riesgo hasta tus manos.</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 text-base">verified</span> Retiro directo en tienda (Locales 136 y 197) o envío coordinado por WhatsApp.</li>
           </ul>
         `
       },
@@ -4477,7 +4492,7 @@
           </div>
           <div class="md:col-span-7 space-y-4 text-left">
             <div>
-              <span class="text-[11px] font-mono text-emerald-600 font-bold">● En Stock Oficial Colombia • Envío Gratis</span>
+              <span class="text-[11px] font-mono text-emerald-600 font-bold">● En Stock Oficial Colombia • Retiro o Envío WhatsApp</span>
               <h3 class="text-2xl font-extrabold text-gray-900 mt-1">${dev.title}</h3>
               <p class="text-xs text-gray-600 mt-1 leading-relaxed">${dev.shortDesc}</p>
             </div>
@@ -4536,7 +4551,7 @@
       }
 
       msg += `%0A¿Me indican los pasos y requisitos para el estudio de crédito?`;
-      window.open(`https://wa.me/573001234567?text=${msg}`, '_blank');
+      window.open(`https://wa.me/${getActiveWhatsappNumber()}?text=${msg}`, '_blank');
     }
 
     const megaMenuData = {
@@ -4776,7 +4791,7 @@
         secondaryTitle: "Servicios",
         secondaryLinks: [
           { name: "Servicio Técnico Apple", action: "openInfoModal('soporte')" },
-          { name: "Asesor en WhatsApp", href: "https://wa.me/573001234567" }
+          { name: "Asesor en WhatsApp", href: `https://wa.me/${OFFICIAL_WA_NUMBER}?text=Bienvenido%20a%20REDCOVER` }
         ],
         tertiaryTitle: "Horarios",
         tertiaryLinks: [
@@ -4996,7 +5011,7 @@
       {
         name: 'Camila Restrepo • Medellín',
         model: 'Estrenó MacBook Pro M5 & AirPods Pro 3',
-        quote: '"Pedí mi MacBook Pro M5 y los nuevos AirPods Pro 3 por WhatsApp con envío asegurado. Llegó al día siguiente totalmente sellado y original."',
+        quote: '"Pedí mi MacBook Pro M5 y los nuevos AirPods Pro 3 por WhatsApp con envío coordinado. Llegó al día siguiente totalmente sellado y original."',
         avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&h=120&fit=crop'
       },
       {
@@ -5034,7 +5049,7 @@
     const factoryCatalogDevices = JSON.parse(JSON.stringify(allCatalogDevices));
 
     const defaultCMSData = {
-      whatsappNumber: '573001234567',
+      whatsappNumber: OFFICIAL_WA_NUMBER,
       iphone16proConfig: {
         title: "iPhone 16 Pro y iPhone 16 Pro Max",
         subtitle: "Configura tu nuevo dispositivo original Apple o Samsung en RedCover Colombia con garantía de 1 año y factura legal.",
@@ -5047,7 +5062,7 @@
         tradeInTitle: "Plan Canje RedCover: Recibe hasta $3.200.000",
         baseDeviceId: "iphone-16-pro"
       },
-      topbarText: '🇨🇴 Lanzamiento 2026: iPhone 18 Pro, AirPods Pro 3 & Samsung Galaxy S26 Ultra • Envío Asegurado Gratis • Asesoría WhatsApp',
+      topbarText: '🇨🇴 Lanzamiento 2026: iPhone 18 Pro, AirPods Pro 3 & Samsung Galaxy S26 Ultra • Retiro en tienda (Locales 136 y 197) + envío coordinado por WhatsApp',
       hero: {
         authBadge: 'RedCover Colombia • Equipos Originales',
         clientsBadge: '+10.000 Clientes Satisfechos',
@@ -5253,13 +5268,13 @@
         badge: '🔥 Ofertas Relámpago Colombia',
         title: 'Precios Especiales y Combos RedCover',
         subtitle: 'Descuentos directos aplicados en carrito o canalizados por WhatsApp. Desliza con las flechas para ver más.',
-        stockAlert: 'Unidades Limitadas con Envío Hoy'
+        stockAlert: 'Retiro o Envío WhatsApp'
       },
       offers: [
         {
           id: 'offer-1',
           discountBadge: '-18% OFF',
-          topTag: 'Envío Gratis Hoy',
+          topTag: 'Retiro o Envío WhatsApp',
           title: 'Combo iPhone 18 Pro (256GB) + Funda MagSafe + Cargador 35W',
           desc: 'Lleva el nuevo buque insignia 2026 listo para usar con protección Carbon Armor y carga rápida original.',
           price: 6199000,
@@ -5416,7 +5431,7 @@
           badge: 'Sede Principal • Local 136',
           address: 'Centro Comercial Caribe • Local 136 (San Andresito de la 38)',
           hours: 'Lun - Sáb: 9:30 AM - 7:30 PM | Dom y Festivos: 10:00 AM - 5:00 PM',
-          phone: '+57 300 123 4567'
+          phone: OFFICIAL_WA_DISPLAY
         },
         {
           id: 'store-2',
@@ -5424,7 +5439,7 @@
           badge: 'Showroom & Plan Canje • Local 197',
           address: 'Centro Comercial Caribe • Local 197 (San Andresito de la 38)',
           hours: 'Lun - Sáb: 9:30 AM - 7:30 PM | Dom y Festivos: 10:00 AM - 5:00 PM',
-          phone: '+57 300 123 4567'
+          phone: OFFICIAL_WA_DISPLAY
         }
       ]
     };
@@ -5454,6 +5469,7 @@
           if (!cmsData.canjeConfig || cmsData.canjeConfig.version !== RETOMA_LIST_VERSION) {
             cmsData.canjeConfig = JSON.parse(JSON.stringify(defaultCMSData.canjeConfig));
           }
+          migrateLegacyCMSData(cmsData);
           hydrated = true;
         }
         return hydrated;
@@ -5490,6 +5506,7 @@
             if (!cmsData.canjeConfig || cmsData.canjeConfig.version !== RETOMA_LIST_VERSION) {
               cmsData.canjeConfig = JSON.parse(JSON.stringify(defaultCMSData.canjeConfig));
             }
+            migrateLegacyCMSData(cmsData);
           }
           try {
             localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify({ devices: allCatalogDevices, cmsData: cmsData }));
@@ -6848,7 +6865,7 @@
         discountBadge: '-20% OFF',
         topTag: 'Nueva Promoción Especial',
         title: 'Nuevo Combo Apple en Oferta',
-        desc: 'Descripción de la promoción especial con envío asegurado gratis.',
+        desc: 'Descripción de la promoción especial con retiro en tienda o envío coordinado por WhatsApp.',
         price: 2999000,
         oldPrice: 3699000,
         progressPercent: 85,
@@ -7459,7 +7476,7 @@
     }
 
     function saveAdminCanjeTexts() {
-      cmsData.whatsappNumber = document.getElementById('adm-wa-num').value.trim() || '573001234567';
+      cmsData.whatsappNumber = document.getElementById('adm-wa-num').value.trim() || OFFICIAL_WA_NUMBER;
       cmsData.canjeConfig.version = RETOMA_LIST_VERSION;
       cmsData.canjeConfig.maxText = document.getElementById('adm-canje-max').value;
       cmsData.canjeConfig.desc = document.getElementById('adm-canje-desc').value;
