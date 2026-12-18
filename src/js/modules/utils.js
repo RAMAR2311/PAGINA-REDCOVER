@@ -54,3 +54,71 @@ function renderConditionBadge(item, extraClass = '') {
   }
   return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-md border border-emerald-300/90 text-emerald-700 text-[10px] font-bold tracking-wide shadow-sm ${extraClass}"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Nuevo</span>`;
 }
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const ADMIN_TOKEN_STORAGE_KEY = 'redcover_admin_jwt';
+try { localStorage.removeItem('redcover_admin_pass'); } catch (e) {}
+
+function getAdminToken() {
+  try {
+    return sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function setAdminToken(token) {
+  try {
+    if (token) sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
+    else sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+  } catch (e) {}
+}
+
+function clearAdminToken() {
+  setAdminToken('');
+}
+
+function getAdminAuthHeaders(extra = {}) {
+  const token = getAdminToken();
+  return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
+}
+
+async function loginAdminWithServer(password) {
+  const res = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.token) {
+    throw new Error(data.error || 'Contraseña incorrecta');
+  }
+  setAdminToken(data.token);
+  return data.token;
+}
+
+async function verifyAdminSession() {
+  const token = getAdminToken();
+  if (!token) return false;
+  try {
+    const res = await fetch('/api/auth/verify', {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store'
+    });
+    if (!res.ok) {
+      clearAdminToken();
+      return false;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}

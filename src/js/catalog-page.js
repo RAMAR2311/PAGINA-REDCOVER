@@ -170,6 +170,7 @@
   const urlParams = new URLSearchParams(window.location.search);
   let activeType = 'all'; // 'all' | 'devices' | 'accessories'
   let activeCategory = 'all';
+  let activeCondition = 'all'; // 'all' | 'nuevo' | 'exhibicion'
   let searchQuery = '';
   let activeSort = 'featured';
   let currentPage = 1;
@@ -198,6 +199,12 @@
     }
   }
 
+  const urlCond = (urlParams.get('condicion') || urlParams.get('estado') || '').toLowerCase();
+  if (urlCond === 'nuevo' || urlCond === 'exhibicion') {
+    activeCondition = urlCond;
+    activeType = 'devices';
+  }
+
   const urlQuery = urlParams.get('q');
   if (urlQuery) searchQuery = urlQuery;
 
@@ -211,6 +218,8 @@
   const sidebarSearch = document.getElementById('sidebar-search-input');
   const sortSelect = document.getElementById('sort-select');
   const typeBtns = document.querySelectorAll('.type-filter-btn');
+  const condBtns = document.querySelectorAll('.cond-filter-btn');
+  const condLabel = document.getElementById('active-condition-label');
   const catBtns = document.querySelectorAll('.cat-filter-btn');
   const catLabel = document.getElementById('active-category-label');
   const clearBtn = document.getElementById('btn-clear-filters');
@@ -256,20 +265,50 @@
       else if (activeCategory === 'all') catLabel.innerText = 'TODAS';
       else catLabel.innerText = activeCategory.toUpperCase();
     }
+
+    // Condición / Estado del Equipo
+    condBtns.forEach(b => {
+      const isMatch = b.getAttribute('data-cond') === activeCondition;
+      b.classList.toggle('active', isMatch);
+      b.classList.toggle('bg-white', isMatch);
+      b.classList.toggle('text-gray-900', isMatch);
+      b.classList.toggle('shadow-2xs', isMatch);
+      b.classList.toggle('font-bold', isMatch);
+      b.classList.toggle('text-gray-600', !isMatch);
+      b.classList.toggle('font-medium', !isMatch);
+    });
+    if (condLabel) {
+      if (activeCondition === 'nuevo') condLabel.innerText = 'NUEVO';
+      else if (activeCondition === 'exhibicion') condLabel.innerText = 'EXHIBICIÓN';
+      else condLabel.innerText = 'TODOS';
+    }
   }
 
   // Actualizar contadores de categorías en el sidebar
   function updateCategoryCounts() {
     const counts = { all: masterList.length };
+    let nuevoCount = 0;
+    let exhibicionCount = 0;
+
     masterList.forEach(item => {
       const c = item.displayCategory;
       counts[c] = (counts[c] || 0) + 1;
+      if (item.itemType === 'device' && typeof getDeviceCondition === 'function') {
+        const cond = getDeviceCondition(item);
+        if (cond === 'nuevo') nuevoCount += 1;
+        else if (cond === 'exhibicion') exhibicionCount += 1;
+      }
     });
 
     ['all', 'promociones', 'iphone', 'mac', 'ipad', 'watch', 'airpods', 'samsung', 'gafas', 'accesorios'].forEach(key => {
       const badge = document.getElementById(`count-${key}`);
       if (badge) badge.innerText = counts[key] || 0;
     });
+
+    const nEl = document.getElementById('cond-count-nuevo');
+    const eEl = document.getElementById('cond-count-exhibicion');
+    if (nEl) nEl.innerText = nuevoCount;
+    if (eEl) eEl.innerText = exhibicionCount;
   }
   updateCategoryCounts();
   syncFilterUI();
@@ -289,6 +328,12 @@
         // activeCategory === 'all': Respetar pestañas Todos / Equipos / Accesorios
         if (activeType === 'devices' && item.itemType !== 'device') return false;
         if (activeType === 'accessories' && item.itemType !== 'accessory') return false;
+      }
+
+      // 1.5 Filtro de Condición (Nuevo / Exhibición)
+      if (activeCondition !== 'all') {
+        if (item.itemType !== 'device' || typeof getDeviceCondition !== 'function') return false;
+        if (getDeviceCondition(item) !== activeCondition) return false;
       }
 
       // 2. Filtro de Búsqueda
@@ -326,6 +371,10 @@
       if (activeType !== 'all') {
         const typeLabel = activeType === 'devices' ? 'Solo Equipos' : 'Solo Accesorios';
         chipsHtml += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-50 text-primary text-[10px] font-bold border border-red-200">${typeLabel} <button onclick="resetTypeFilter()" class="hover:text-black">×</button></span>`;
+      }
+      if (activeCondition !== 'all') {
+        const condChipLabel = activeCondition === 'nuevo' ? 'Nuevo' : 'Exhibición';
+        chipsHtml += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${activeCondition === 'nuevo' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'} text-[10px] font-bold border">${condChipLabel} <button onclick="resetConditionFilter()" class="hover:text-black">×</button></span>`;
       }
       if (activeCategory !== 'all') {
         const catBadgeText = activeCategory === 'promociones' ? '🔥 PROMOCIONES' : activeCategory.toUpperCase();
@@ -453,6 +502,26 @@
         }
       } else if (activeType === 'accessories') {
         activeCategory = 'accesorios';
+        activeCondition = 'all';
+      }
+      currentPage = 1;
+      syncFilterUI();
+      renderCatalog();
+    });
+  });
+
+  // Filtro de Condición (Nuevo / Exhibición)
+  condBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCondition = btn.getAttribute('data-cond') || 'all';
+      if (activeCondition !== 'all') {
+        if (activeType === 'accessories') {
+          activeType = 'devices';
+          activeCategory = 'all';
+        } else if (activeCategory === 'promociones' || activeCategory === 'accesorios') {
+          activeType = 'devices';
+          activeCategory = 'all';
+        }
       }
       currentPage = 1;
       syncFilterUI();
@@ -466,8 +535,10 @@
       activeCategory = btn.getAttribute('data-cat');
       if (activeCategory === 'promociones') {
         activeType = 'all';
+        activeCondition = 'all';
       } else if (activeCategory === 'accesorios') {
         activeType = 'accessories';
+        activeCondition = 'all';
       } else if (activeCategory === 'all') {
         activeType = 'all';
       } else {
@@ -509,6 +580,7 @@
   window.resetAllFilters = function() {
     activeType = 'all';
     activeCategory = 'all';
+    activeCondition = 'all';
     searchQuery = '';
     activeSort = 'featured';
     currentPage = 1;
@@ -517,6 +589,13 @@
     if (sidebarSearch) sidebarSearch.value = '';
     if (sortSelect) sortSelect.value = 'featured';
 
+    syncFilterUI();
+    renderCatalog();
+  };
+
+  window.resetConditionFilter = function() {
+    activeCondition = 'all';
+    currentPage = 1;
     syncFilterUI();
     renderCatalog();
   };

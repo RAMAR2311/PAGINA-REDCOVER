@@ -26,7 +26,22 @@ app.use(compression({
     return compression.filter(req, res);
   }
 }));
-app.use(cors());
+const allowedCorsOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map(s => s.trim())
+  .filter(Boolean);
+
+app.use(cors((req, callback) => {
+  const origin = req.header('Origin');
+  if (!origin) return callback(null, { origin: true });
+  if (allowedCorsOrigins.length > 0) {
+    return callback(null, { origin: allowedCorsOrigins.includes(origin) });
+  }
+  const host = req.get('host');
+  const isSameHost = host && (origin === `https://${host}` || origin === `http://${host}`);
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+  callback(null, { origin: Boolean(isSameHost || isLocal) });
+}));
 app.use(express.json({ limit: '100mb' }));
 app.use(express.urlencoded({ extended: true, limit: '100mb' }));
 
@@ -178,7 +193,7 @@ async function initDB() {
 initDB();
 
 // ==========================================
-// ENDPOINT: LOGIN ADMINISTRATIVO (JWT)
+// ENDPOINT: LOGIN Y VERIFICACIÓN ADMIN (JWT)
 // ==========================================
 app.post('/api/auth/login', authLimiter, (req, res) => {
   const { password } = req.body;
@@ -190,10 +205,14 @@ app.post('/api/auth/login', authLimiter, (req, res) => {
   res.json({ success: true, token, expiresIn: '12h' });
 });
 
+app.get('/api/auth/verify', authenticateAdmin, (req, res) => {
+  res.json({ valid: true });
+});
+
 // ==========================================
 // ENDPOINT: SUBIR VIDEO DIRECTAMENTE AL SERVIDOR
 // ==========================================
-app.post('/api/upload-video', uploadLimiter, (req, res) => {
+app.post('/api/upload-video', uploadLimiter, authenticateAdmin, (req, res) => {
   uploadVideo.single('video')(req, res, async (err) => {
     if (err) {
       console.error('Error Multer en upload-video:', err.message);
@@ -201,22 +220,6 @@ app.post('/api/upload-video', uploadLimiter, (req, res) => {
     }
 
     try {
-      const authHeader = req.headers['authorization'];
-      let isAuth = false;
-      if (authHeader && authHeader.startsWith('Bearer ')) {
-        try {
-          jwt.verify(authHeader.substring(7), JWT_SECRET);
-          isAuth = true;
-        } catch (e) {}
-      }
-      const legacyPassword = req.headers['x-admin-password'] || req.body?.password;
-      if (legacyPassword === ADMIN_PASSWORD) isAuth = true;
-
-      if (!isAuth) {
-        if (req.file && req.file.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
-        return res.status(401).json({ error: 'No autorizado. Contraseña o token de admin inválido.' });
-      }
-
       if (!req.file) {
         return res.status(400).json({ error: 'No se recibió ningún archivo de video.' });
       }
@@ -243,23 +246,8 @@ app.post('/api/upload-video', uploadLimiter, (req, res) => {
 // ==========================================
 // ENDPOINT: SUBIR Y OPTIMIZAR IMAGEN A WEBP
 // ==========================================
-app.post('/api/upload-image', uploadLimiter, uploadMemory.single('image'), async (req, res) => {
+app.post('/api/upload-image', uploadLimiter, authenticateAdmin, uploadMemory.single('image'), async (req, res) => {
   try {
-    const authHeader = req.headers['authorization'];
-    let isAuth = false;
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      try {
-        jwt.verify(authHeader.substring(7), JWT_SECRET);
-        isAuth = true;
-      } catch (e) {}
-    }
-    const legacyPassword = req.headers['x-admin-password'] || req.body?.password;
-    if (legacyPassword === ADMIN_PASSWORD) isAuth = true;
-
-    if (!isAuth) {
-      return res.status(401).json({ error: 'No autorizado. Contraseña o token de admin inválido.' });
-    }
-
     if (!req.file) {
       return res.status(400).json({ error: 'No se subió ningún archivo de imagen.' });
     }

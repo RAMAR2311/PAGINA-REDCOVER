@@ -30,7 +30,7 @@
 
   <!-- Compiled Tailwind CSS & Custom Styles -->
   <link rel="stylesheet" href="dist/css/styles.min.css">
-  <link rel="stylesheet" href="src/css/custom.css">
+  <link rel="stylesheet" href="src/css/custom.css?v=2">
 
   <style>
     body {
@@ -281,6 +281,19 @@
           </div>
         </div>
 
+        <!-- 2.5 Condición / Estado del Equipo -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-gray-700 block">Estado del Equipo</label>
+            <span id="active-condition-label" class="text-[11px] font-mono text-gray-500 font-bold">Todos</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 p-1 bg-gray-100 rounded-xl">
+            <button type="button" data-cond="all" class="cond-filter-btn active py-2 px-1 text-center rounded-lg text-[11px] font-bold transition-all bg-white text-gray-900 shadow-2xs">Todos</button>
+            <button type="button" data-cond="nuevo" class="cond-filter-btn py-2 px-1 text-center rounded-lg text-[11px] font-medium transition-all text-gray-600 hover:text-emerald-700">Nuevo (<span id="cond-count-nuevo">0</span>)</button>
+            <button type="button" data-cond="exhibicion" class="cond-filter-btn py-2 px-1 text-center rounded-lg text-[11px] font-medium transition-all text-gray-600 hover:text-amber-700">Exhibición (<span id="cond-count-exhibicion">0</span>)</button>
+          </div>
+        </div>
+
         <!-- 3. Categorías Oficiales -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -507,7 +520,7 @@
 
   <!-- Scripts -->
   <script src="src/data/catalog.js?v=2"></script>
-  <script src="src/js/modules/utils.js?v=4"></script>
-  <script src="src/js/catalog-page.js?v=4"></script>
+  <script src="src/js/modules/utils.js?v=5"></script>
+  <script src="src/js/catalog-page.js?v=5"></script>
 </body>
 </html>

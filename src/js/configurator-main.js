@@ -3435,7 +3435,32 @@
       populateQuickSwitcher();
     }
 
+    function updateSwitcherCategoryCounts() {
+      const counts = { all: allCatalogDevices.length };
+      allCatalogDevices.forEach(d => {
+        const cat = (d.category || '').toLowerCase();
+        if (cat) counts[cat] = (counts[cat] || 0) + 1;
+      });
+      const labelMap = {
+        all: 'Todos',
+        iphone: 'iPhone',
+        samsung: 'Samsung',
+        airpods: 'AirPods',
+        watch: 'Watch',
+        mac: 'Mac',
+        ipad: 'iPad',
+        gafas: 'Gafas'
+      };
+      document.querySelectorAll('.cat-pill-btn').forEach(btn => {
+        const cat = btn.getAttribute('data-cat');
+        if (cat && labelMap[cat]) {
+          btn.textContent = `${labelMap[cat]} (${counts[cat] || 0})`;
+        }
+      });
+    }
+
     function populateQuickSwitcher() {
+      updateSwitcherCategoryCounts();
       const select = document.getElementById('quick-device-switcher');
       if (!select) return;
 
@@ -4063,7 +4088,6 @@
       }
     }
 
-    let checkoutSelectedPayMethod = 'pse';
     let lastConfirmedOrder = null;
 
     function handleCheckoutFromDrawer() {
@@ -4105,29 +4129,6 @@
       if (modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
-      }
-    }
-
-    function selectCheckoutPayment(method) {
-      checkoutSelectedPayMethod = method;
-      const pseBtn = document.getElementById('pay-opt-pse');
-      const cardBtn = document.getElementById('pay-opt-card');
-      const waBtn = document.getElementById('pay-opt-whatsapp');
-      const bankBox = document.getElementById('pse-bank-selector');
-
-      [pseBtn, cardBtn, waBtn].forEach(b => {
-        if (b) b.className = "p-3.5 rounded-2xl border border-gray-200 bg-white text-left transition-all";
-      });
-
-      if (method === 'pse') {
-        if (pseBtn) pseBtn.className = "p-3.5 rounded-2xl border-2 border-primary bg-red-50/40 text-left transition-all";
-        if (bankBox) bankBox.classList.remove('hidden');
-      } else if (method === 'card') {
-        if (cardBtn) cardBtn.className = "p-3.5 rounded-2xl border-2 border-primary bg-red-50/40 text-left transition-all";
-        if (bankBox) bankBox.classList.add('hidden');
-      } else {
-        if (waBtn) waBtn.className = "p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/40 text-left transition-all";
-        if (bankBox) bankBox.classList.add('hidden');
       }
     }
 
@@ -4944,7 +4945,6 @@
     // SISTEMA CMS DE ADMINISTRADOR EN TIEMPO REAL (PRODUCTOS, OFERTAS, IMÁGENES, VIDEOS, CATEGORÍAS)
     // ============================================================================
     const CMS_STORAGE_KEY = 'redcover_cms_state_v9';
-    const ADMIN_MASTER_PASSWORD = 'admin2026*';
     let adminAuthenticated = false;
     let pendingAdminTabAfterAuth = null;
 
@@ -5522,7 +5522,6 @@
     }
 
     async function saveCMSState() {
-      const adminPass = (typeof currentAdminPassword !== 'undefined' ? currentAdminPassword : '') || ADMIN_MASTER_PASSWORD;
       try {
         const payload = JSON.stringify({
           devices: allCatalogDevices,
@@ -5546,19 +5545,26 @@
         }
       }
 
+      if (!getAdminToken()) {
+        showToast('⚠️ Inicia sesión como administrador para guardar en el servidor');
+        return;
+      }
+
       try {
         const response = await fetch('/api/catalog', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-password': adminPass
-          },
+          headers: getAdminAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
-            password: adminPass,
             devices: allCatalogDevices,
             cmsData: cmsData
           })
         });
+        if (response.status === 401) {
+          clearAdminToken();
+          adminAuthenticated = false;
+          showToast('⚠️ Sesión expirada. Ingresa tu clave de administrador nuevamente.');
+          return;
+        }
         if (!response.ok) {
           console.error('Error guardando en PostgreSQL:', response.status);
           showToast(`⚠️ Error guardando en servidor (${response.status})`);
@@ -5570,12 +5576,8 @@
       try {
         await fetch('/api/sync-to-files', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-password': adminPass
-          },
+          headers: getAdminAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
-            password: adminPass,
             devices: allCatalogDevices,
             accessories: (cmsData && cmsData.accessories && cmsData.accessories.length > 0) ? cmsData.accessories : undefined,
             offers: (cmsData && cmsData.offers && cmsData.offers.length > 0) ? cmsData.offers : undefined
@@ -6046,8 +6048,11 @@
     // ==========================================
     // FUNCIONES DE APERTURA, CONTRASEÑA Y EDICIÓN DEL PANEL ADMIN
     // ==========================================
-    function openAdminPanel(initialTab = null) {
+    async function openAdminPanel(initialTab = null) {
       closeMegaMenu();
+      if (!adminAuthenticated && getAdminToken()) {
+        adminAuthenticated = await verifyAdminSession();
+      }
       if (!adminAuthenticated) {
         pendingAdminTabAfterAuth = initialTab;
         const loginModal = document.getElementById('admin-login-modal');
@@ -6088,24 +6093,37 @@
       }
     }
 
-    function submitAdminPassword(event) {
+    async function submitAdminPassword(event) {
       if (event) event.preventDefault();
       const passInput = document.getElementById('admin-password-input');
       const errEl = document.getElementById('admin-login-error');
+      const submitBtn = event && event.target ? event.target.querySelector('button[type="submit"]') : null;
       const entered = passInput ? passInput.value.trim() : '';
+      if (!entered) return;
 
-      if (entered === ADMIN_MASTER_PASSWORD) {
+      if (errEl) errEl.classList.add('hidden');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        await loginAdminWithServer(entered);
         adminAuthenticated = true;
         closeAdminLoginModal();
         showToast('Acceso Administrador Autorizado');
         launchAuthenticatedAdminPanel(pendingAdminTabAfterAuth);
         pendingAdminTabAfterAuth = null;
-      } else {
-        if (errEl) errEl.classList.remove('hidden');
+      } catch (err) {
+        adminAuthenticated = false;
+        clearAdminToken();
+        if (errEl) {
+          errEl.textContent = '❌ ' + (err.message || 'Contraseña incorrecta. Intenta nuevamente.');
+          errEl.classList.remove('hidden');
+        }
         if (passInput) {
           passInput.value = '';
           passInput.focus();
         }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     }
 
@@ -6148,6 +6166,7 @@
     function exitAdminMode() {
       adminModeActive = false;
       adminAuthenticated = false;
+      clearAdminToken();
       if (inlineTextEditingEnabled) toggleInlineTextEditing();
       const floatBar = document.getElementById('admin-floating-bar');
       if (floatBar) {
@@ -6317,15 +6336,17 @@
       };
 
       try {
-        const adminPass = (typeof currentAdminPassword !== 'undefined' ? currentAdminPassword : '') || ADMIN_MASTER_PASSWORD;
         const formData = new FormData();
         formData.append('image', file);
-        formData.append('password', adminPass);
         const res = await fetch('/api/upload-image', {
           method: 'POST',
-          headers: { 'x-admin-password': adminPass },
+          headers: getAdminAuthHeaders(),
           body: formData
         });
+        if (res.status === 401) {
+          showToast('⚠️ Sesión expirada. Inicia sesión nuevamente para subir imágenes.');
+          return;
+        }
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.url) {
@@ -6340,44 +6361,74 @@
       compressImageFile(file, 750, 0.68, applyUploadedUrl);
     }
 
-    function handleAdminHeroMediaUpload(fileInput, slideIdx) {
+    async function handleAdminHeroMediaUpload(fileInput, slideIdx) {
       const file = fileInput.files && fileInput.files[0];
       if (!file) return;
-      const isVideoFile = file.type && file.type.startsWith('video/');
+      const isVideoFile = (file.type && file.type.startsWith('video/')) || /\.(mp4|webm|ogg|mov|m4v|avi|mkv)$/i.test(file.name);
       const typeSelect = document.getElementById(`adm-slide-type-${slideIdx}`);
       if (typeSelect) {
         typeSelect.value = isVideoFile ? 'video' : 'image';
       }
+
+      const applyMediaToSlide = (finalUrl, mediaType) => {
+        const urlInput = document.getElementById(`adm-slide-url-${slideIdx}`);
+        if (urlInput) urlInput.value = finalUrl;
+        if (cmsData.heroSlides && cmsData.heroSlides[slideIdx]) {
+          cmsData.heroSlides[slideIdx].mediaType = mediaType;
+          cmsData.heroSlides[slideIdx].mediaUrl = finalUrl;
+          currentHeroSlideIndex = slideIdx;
+          saveCMSState();
+          if (typeof renderHeroBannerCarousel === 'function') renderHeroBannerCarousel();
+        }
+      };
+
       if (isVideoFile) {
+        showToast('⏳ Subiendo video al servidor (assets/videos/)...');
+        try {
+          const formData = new FormData();
+          formData.append('video', file);
+          const res = await fetch('/api/upload-video', {
+            method: 'POST',
+            headers: getAdminAuthHeaders(),
+            body: formData
+          });
+          if (res.ok) {
+            const data = await res.json();
+            applyMediaToSlide(data.url, 'video');
+            showToast(`🎬 Video (${data.sizeMB} MB) guardado permanentemente en el servidor`);
+            return;
+          }
+        } catch (err) {
+          console.warn('Fallback video local:', err);
+        }
         const reader = new FileReader();
         reader.onload = function(evt) {
-          const dataUrl = evt.target.result;
-          const urlInput = document.getElementById(`adm-slide-url-${slideIdx}`);
-          if (urlInput) urlInput.value = dataUrl;
-          if (cmsData.heroSlides && cmsData.heroSlides[slideIdx]) {
-            cmsData.heroSlides[slideIdx].mediaType = 'video';
-            cmsData.heroSlides[slideIdx].mediaUrl = dataUrl;
-            currentHeroSlideIndex = slideIdx;
-            saveCMSState();
-            if (typeof renderHeroBannerCarousel === 'function') renderHeroBannerCarousel();
-            showToast(`✅ Video de Banner #${slideIdx + 1} guardado y actualizado en vivo`);
-          }
+          applyMediaToSlide(evt.target.result, 'video');
+          showToast(`✅ Video de Banner #${slideIdx + 1} guardado`);
         };
         reader.readAsDataURL(file);
       } else {
-        showToast('Optimizando imagen de banner...');
-        // Tamaño optimizado a 920px y calidad 0.68 para mantenerlo en ~30KB por slide
-        compressImageFile(file, 920, 0.68, function(dataUrl) {
-          const urlInput = document.getElementById(`adm-slide-url-${slideIdx}`);
-          if (urlInput) urlInput.value = dataUrl;
-          if (cmsData.heroSlides && cmsData.heroSlides[slideIdx]) {
-            cmsData.heroSlides[slideIdx].mediaType = 'image';
-            cmsData.heroSlides[slideIdx].mediaUrl = dataUrl;
-            currentHeroSlideIndex = slideIdx;
-            saveCMSState();
-            if (typeof renderHeroBannerCarousel === 'function') renderHeroBannerCarousel();
-            showToast(`✅ Imagen de Banner #${slideIdx + 1} guardada y actualizada en vivo`);
+        showToast('🚀 Optimizando imagen de banner a WebP...');
+        try {
+          const formData = new FormData();
+          formData.append('image', file);
+          const res = await fetch('/api/upload-image', {
+            method: 'POST',
+            headers: getAdminAuthHeaders(),
+            body: formData
+          });
+          if (res.ok) {
+            const data = await res.json();
+            applyMediaToSlide(data.url, 'image');
+            showToast(`✨ Imagen WebP (${data.sizeKB} KB) guardada en el banner`);
+            return;
           }
+        } catch (err) {
+          console.warn('Fallback imagen banner local:', err);
+        }
+        compressImageFile(file, 920, 0.68, function(dataUrl) {
+          applyMediaToSlide(dataUrl, 'image');
+          showToast(`✅ Imagen de Banner #${slideIdx + 1} guardada`);
         });
       }
     }
@@ -6402,6 +6453,8 @@
       else if (tab === 'hero') renderAdminHeroTab(container);
       else if (tab === 'canje') renderAdminCanjeTab(container);
       else if (tab === 'iphone16pro') renderAdminIphone16ProTab(container);
+      else if (tab === 'vanguardia' && typeof renderAdminVanguardiaTab === 'function') renderAdminVanguardiaTab(container);
+      else if (tab === 'faqs' && typeof renderAdminFaqsTab === 'function') renderAdminFaqsTab(container);
     }
 
     // ==========================================
@@ -7837,13 +7890,15 @@
       renderAdminIphone16ProTab(document.getElementById('admin-tab-content'));
     }
 
-    function resetStoreToFactoryDefaults() {
+    async function resetStoreToFactoryDefaults() {
+      if (!confirm('¿Restaurar todo el catálogo y textos del CMS a los valores de fábrica? Esta acción sobrescribirá la base de datos.')) return;
       localStorage.removeItem(CMS_STORAGE_KEY);
       allCatalogDevices = JSON.parse(JSON.stringify(factoryCatalogDevices));
       cmsData = JSON.parse(JSON.stringify(defaultCMSData));
       renderAllCMSContent();
       switchAdminTab(currentAdminTab);
-      showToast('Catálogo y configuración restaurados a los valores originales de fábrica');
+      await saveCMSState();
+      showToast('Catálogo y configuración restaurados y sincronizados');
     }
 
     // Inicializar Catálogo, CMS y Carrito al cargar la página
@@ -7859,7 +7914,7 @@
         const h = window.location.hash.replace('#', '');
         if (h === 'admin') {
           setTimeout(() => openAdminPanel(), 200);
-        } else if (['iphone', 'airpods', 'mac', 'ipad', 'watch', 'samsung'].includes(h)) {
+        } else if (['iphone', 'airpods', 'mac', 'ipad', 'watch', 'samsung', 'gafas'].includes(h)) {
           if (typeof filterDevices === 'function') filterDevices(h);
         }
       }

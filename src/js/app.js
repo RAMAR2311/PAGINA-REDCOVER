@@ -153,19 +153,7 @@
     // ==========================================
     function openProductModal(productId) {
       closeMegaMenu();
-      let dev = allCatalogDevices.find(d => d.id === productId);
-      if (!dev && productId === 'airpods-pro-2') {
-        dev = {
-          id: 'airpods-pro-2',
-          badge: 'Audio Pro',
-          title: 'AirPods Pro 2 con Estuche MagSafe (USB-C)',
-          price: 1299000,
-          img: IMG_AIRPODS,
-          shortDesc: 'Cancelación activa de ruido hasta 2 veces superior, Audio Adaptativo y Audio Espacial personalizado.',
-          specs: ['Chip H2 diseñado por Apple', 'Hasta 6 horas de audio con una sola carga (30h con estuche)', 'Resistencia al polvo, al sudor y al agua (IP54)', 'Estuche MagSafe con altavoz integrado y Rastreo Preciso'],
-          variants: ['Edición USB-C MagSafe - $1.299.000']
-        };
-      }
+      const dev = allCatalogDevices.find(d => d.id === productId);
       if (!dev) return;
 
       const modal = document.getElementById('product-detail-modal');
@@ -174,7 +162,8 @@
       body.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="md:col-span-5 rounded-2xl overflow-hidden bg-zinc-950 h-64 sm:h-72 flex items-center justify-center relative">
-            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase">${dev.badge}</span>
+            <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase">${dev.badge}</span>
+            ${typeof renderConditionBadge === 'function' ? renderConditionBadge(dev, 'absolute top-3 right-3 z-10 pointer-events-none') : ''}
             <img src="${dev.img}" alt="${dev.title}" class="w-full h-full object-cover">
           </div>
           <div class="md:col-span-7 space-y-4 text-left">
@@ -640,8 +629,6 @@
     // ==========================================
     // CHECKOUT MULTI-PASO Y FINANCIACIÓN WHATSAPP
     // ==========================================
-    let selectedCheckoutMethod = 'pse';
-
     document.getElementById('checkout-btn').addEventListener('click', () => {
       if (cart.length === 0) {
         showToast('Tu bolsa está vacía. Añade un producto primero.');
@@ -693,34 +680,6 @@
       const modal = document.getElementById('checkout-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-    }
-
-    function selectCheckoutPayMethod(method, labelEl) {
-      selectedCheckoutMethod = method;
-      document.querySelectorAll('.chk-pay-label').forEach(l => {
-        l.classList.remove('border-primary', 'border-2', 'font-bold');
-        l.classList.add('border-gray-200', 'border');
-      });
-      labelEl.classList.remove('border-gray-200', 'border');
-      labelEl.classList.add('border-primary', 'border-2', 'font-bold');
-
-      const pseBox = document.getElementById('chk-pse-box');
-      const finBox = document.getElementById('chk-financing-box');
-      const submitText = document.getElementById('chk-submit-text');
-
-      if (method === 'financing') {
-        pseBox.classList.add('hidden');
-        finBox.classList.remove('hidden');
-        submitText.innerText = 'Enviar Solicitud a WhatsApp';
-      } else if (method === 'pse') {
-        pseBox.classList.remove('hidden');
-        finBox.classList.add('hidden');
-        submitText.innerText = 'Pagar con PSE Ahora';
-      } else {
-        pseBox.classList.add('hidden');
-        finBox.classList.add('hidden');
-        submitText.innerText = 'Pagar con Tarjeta Ahora';
-      }
     }
 
     function submitOrderCheckout(e) {
@@ -1279,8 +1238,6 @@
     // SISTEMA CMS DE ADMINISTRADOR EN TIEMPO REAL (PRODUCTOS, OFERTAS, IMÁGENES, VIDEOS, CATEGORÍAS)
     // ============================================================================
     const CMS_STORAGE_KEY = 'redcover_cms_state_v9';
-    const ADMIN_MASTER_PASSWORD = 'admin2026*';
-    let currentAdminPassword = localStorage.getItem('redcover_admin_pass') || 'admin2026*';
     let adminAuthenticated = false;
     let pendingAdminTabAfterAuth = null;
 
@@ -1991,7 +1948,6 @@
     }
 
     async function saveCMSState() {
-      const adminPass = (typeof currentAdminPassword !== 'undefined' ? currentAdminPassword : '') || ADMIN_MASTER_PASSWORD;
       try {
         const payload = JSON.stringify({
           devices: allCatalogDevices,
@@ -2010,20 +1966,28 @@
         }
       }
 
+      if (!getAdminToken()) {
+        if (typeof showToast === 'function') showToast('⚠️ Inicia sesión como administrador para guardar en el servidor');
+        return;
+      }
+
       // 1. Guardar en base de datos PostgreSQL
       try {
         const response = await fetch('/api/catalog', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-password': adminPass
-          },
+          headers: getAdminAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
-            password: adminPass,
             devices: allCatalogDevices,
             cmsData: cmsData
           })
         });
+
+        if (response.status === 401) {
+          clearAdminToken();
+          adminAuthenticated = false;
+          if (typeof showToast === 'function') showToast('⚠️ Sesión expirada. Ingresa tu clave de administrador nuevamente.');
+          return;
+        }
 
         if (response.ok) {
           console.log('☁️ Sincronizado en PostgreSQL');
@@ -2041,12 +2005,8 @@
       try {
         await fetch('/api/sync-to-files', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-password': adminPass
-          },
+          headers: getAdminAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
-            password: adminPass,
             devices: allCatalogDevices,
             accessories: (cmsData && cmsData.accessories && cmsData.accessories.length > 0) ? cmsData.accessories : undefined,
             offers: (cmsData && cmsData.offers && cmsData.offers.length > 0) ? cmsData.offers : undefined
@@ -2074,15 +2034,6 @@
       renderCMSCanjeAndStores();
       renderCMSFaqs();
       updateAdminCounters();
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
     }
 
     function renderCMSFaqs() {
@@ -2571,247 +2522,7 @@
       }
     }
 
-    // ==========================================
-    // SHOWCASE INTERACTIVO: INGENIERÍA DE VANGUARDIA (DOS TARJETAS VISUALES)
-    // ==========================================
-    const vanguardiaData = {
-      iphone: {
-        card1: {
-          title: 'iPhone 18 Pro & Pro Max',
-          tag: 'iPhone 18 Pro Max',
-          badge: 'Flagship • Titanio',
-          desc: 'Chip A19 Pro, titanio aeroespacial Grado 5 y cámara 48MP con teleobjetivo 5x.',
-          img: 'assets/img/iphone-pro.png',
-          link: 'catalogo.html?cat=iphone',
-          btnText: 'Ver Pro Max'
-        },
-        card2: {
-          title: 'iPhone Air & iPhone 17',
-          tag: 'iPhone Air & 17',
-          badge: 'Ultra Delgado • 5.5mm',
-          desc: 'Diseño ultraligero revolucionario con pantalla ProMotion 120Hz y chip A19.',
-          img: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=iphone',
-          btnText: 'Ver iPhone Air'
-        }
-      },
-      mac: {
-        card1: {
-          title: 'MacBook Pro 14" & 16"',
-          tag: 'Gama Profesional',
-          badge: 'Apple Silicon M4',
-          desc: 'Potencia máxima con M4 Pro/Max, Liquid Retina XDR y hasta 128GB RAM unificada.',
-          img: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=mac',
-          btnText: 'Ver MacBook Pro'
-        },
-        card2: {
-          title: 'MacBook Air 13" & 15"',
-          tag: 'Ultraligera M3',
-          badge: '24h Autonomía',
-          desc: 'Diseño ultrafino sin ventiladores, rápida, silenciosa y pantalla Liquid Retina.',
-          img: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=mac',
-          btnText: 'Ver MacBook Air'
-        }
-      },
-      ipad: {
-        card1: {
-          title: 'iPad Pro M4 (11" y 13")',
-          tag: 'Chip M4 • 5.1mm',
-          badge: 'Ultra Retina XDR',
-          desc: 'Pantalla OLED en tándem de 1000 nits, chip M4 y Apple Pencil Pro.',
-          img: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=ipad',
-          btnText: 'Ver iPad Pro'
-        },
-        card2: {
-          title: 'iPad Air M2 & iPad Mini',
-          tag: 'Gama Air & Mini',
-          badge: 'Versatilidad M2',
-          desc: 'Rendimiento épico para estudio y trabajo con compatibilidad Magic Keyboard.',
-          img: 'https://images.unsplash.com/photo-1561154464-82e9adf32764?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=ipad',
-          btnText: 'Ver iPad Air'
-        }
-      },
-      watch: {
-        card1: {
-          title: 'Apple Watch Ultra 4',
-          tag: 'Chip S11 • 2026',
-          badge: 'Titanio 49mm',
-          desc: 'Sensor cardíaco cada 5s, Readiness Score, conexión satelital y hasta 84h de batería.',
-          img: 'https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=watch',
-          btnText: 'Ver Ultra 4'
-        },
-        card2: {
-          title: 'Apple Watch Series 12',
-          tag: 'Series 12 Oficial',
-          badge: 'Diseño Ultrafino',
-          desc: 'Pantalla OLED gran angular, carga rápida al 80% en 30 min y salud avanzada.',
-          img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=watch',
-          btnText: 'Ver Series 12'
-        }
-      },
-      airpods: {
-        card1: {
-          title: 'AirPods Pro 2 MagSafe',
-          tag: 'Gama Pro USB-C',
-          badge: 'Cancelación 2X',
-          desc: 'Audio espacial adaptativo, modo ambiente y estuche con altavoz de rastreo.',
-          img: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=airpods',
-          btnText: 'Ver AirPods Pro'
-        },
-        card2: {
-          title: 'AirPods Max USB-C',
-          tag: 'Diadema Premium',
-          badge: 'Audio Hi-Fi',
-          desc: 'Sonido de alta fidelidad, ecualización adaptativa y almohadillas acústicas.',
-          img: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=airpods',
-          btnText: 'Ver AirPods Max'
-        }
-      },
-      samsung: {
-        card1: {
-          title: 'Galaxy S26 Ultra',
-          tag: 'Titanio & S-Pen',
-          badge: 'Galaxy AI • 200 MP',
-          desc: 'Cámara 200 MP, zoom espacial 100x, Gorilla Armor y Snapdragon 8 Gen 4.',
-          img: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=samsung',
-          btnText: 'Ver S26 Ultra'
-        },
-        card2: {
-          title: 'Galaxy Z Fold & Z Flip',
-          tag: 'Z Series Plegable',
-          badge: 'Pantalla Plegable',
-          desc: 'Pantalla Dynamic AMOLED 2X de 120Hz con bisagra FlexHinge reforzada.',
-          img: 'https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=samsung',
-          btnText: 'Ver Plegables'
-        }
-      },
-      gafas: {
-        card1: {
-          title: 'Oakley Meta HSTN',
-          tag: 'Prizm™ & Video 3K',
-          badge: 'Nuevo Lanzamiento',
-          desc: 'Montura deportiva O Matter™ IPX4 con cámara POV 12 MP y lentes Prizm Polarized.',
-          img: 'https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=gafas',
-          btnText: 'Ver Oakley HSTN'
-        },
-        card2: {
-          title: 'Meta Starfire Kylie',
-          tag: 'Edición Especial',
-          badge: 'Meta AI Integrada',
-          desc: 'Diseño ovalado con cristales, cámara HD 12 MP, audio espacial y estuche con espejo.',
-          img: 'https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=600&q=80',
-          link: 'catalogo.html?cat=gafas',
-          btnText: 'Ver Starfire Kylie'
-        }
-      },
-      accesorios: {
-        card1: {
-          title: 'Cubos de Carga & MagSafe',
-          tag: 'Energía Rápida',
-          badge: 'Carga Oficial 20W/40W',
-          desc: 'Carga de 0 a 50% en 25 minutos para iPhone, iPad y Apple Watch sellados.',
-          img: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MU7T2_GEO_US?wid=800&hei=800&fmt=jpeg&qlt=90',
-          link: 'catalogo.html?tipo=accesorios',
-          btnText: 'Ver Cargadores'
-        },
-        card2: {
-          title: 'AirTags & Fundas Kevlar',
-          tag: 'Protección Total',
-          badge: 'Rastreo & Kevlar',
-          desc: 'Rastreo de precisión en Encontrar y fundas grado militar con imanes N52.',
-          img: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/airtag-4pack-select-202104?wid=800&hei=800&fmt=jpeg&qlt=90',
-          link: 'catalogo.html?tipo=accesorios',
-          btnText: 'Ver Protección'
-        }
-      }
-    };
-
-    const vanguardiaKeys = ['iphone', 'mac', 'ipad', 'watch', 'airpods', 'samsung', 'gafas', 'accesorios'];
-
-    window.selectVanguardiaCategory = function(catKey) {
-      const sourceObj = (cmsData && cmsData.vanguardia && cmsData.vanguardia[catKey]) ? cmsData.vanguardia[catKey] : vanguardiaData[catKey];
-      if (!sourceObj) return;
-      const { card1, card2 } = sourceObj;
-
-      // Actualizar Tarjeta 1
-      const img1 = document.getElementById('vanguardia-img-1');
-      const badge1 = document.getElementById('vanguardia-badge-1');
-      const tag1 = document.getElementById('vanguardia-category-tag-1');
-      const title1 = document.getElementById('vanguardia-title-1');
-      const desc1 = document.getElementById('vanguardia-desc-1');
-      const link1 = document.getElementById('vanguardia-link-1');
-      const linkText1 = document.getElementById('vanguardia-link-text-1');
-
-      if (img1) {
-        img1.style.opacity = '0.35';
-        setTimeout(() => {
-          img1.src = card1.img;
-          img1.alt = card1.title;
-          img1.style.opacity = '1';
-        }, 80);
-      }
-      if (badge1) badge1.innerText = card1.badge;
-      if (tag1) tag1.innerText = card1.tag;
-      if (title1) title1.innerText = card1.title;
-      if (desc1) desc1.innerText = card1.desc;
-      if (link1) link1.href = card1.link;
-      if (linkText1) linkText1.innerText = card1.btnText;
-
-      // Actualizar Tarjeta 2
-      const img2 = document.getElementById('vanguardia-img-2');
-      const badge2 = document.getElementById('vanguardia-badge-2');
-      const tag2 = document.getElementById('vanguardia-category-tag-2');
-      const title2 = document.getElementById('vanguardia-title-2');
-      const desc2 = document.getElementById('vanguardia-desc-2');
-      const link2 = document.getElementById('vanguardia-link-2');
-      const linkText2 = document.getElementById('vanguardia-link-text-2');
-
-      if (img2) {
-        img2.style.opacity = '0.35';
-        setTimeout(() => {
-          img2.src = card2.img;
-          img2.alt = card2.title;
-          img2.style.opacity = '1';
-        }, 80);
-      }
-      if (badge2) badge2.innerText = card2.badge;
-      if (tag2) tag2.innerText = card2.tag;
-      if (title2) title2.innerText = card2.title;
-      if (desc2) desc2.innerText = card2.desc;
-      if (link2) link2.href = card2.link;
-      if (linkText2) linkText2.innerText = card2.btnText;
-
-      // Actualizar botones de categoría
-      const btns = document.querySelectorAll('.vanguardia-btn');
-      btns.forEach(b => {
-        const cat = b.getAttribute('data-vanguardia-cat');
-        const iconBox = b.querySelector('.vanguardia-icon-box');
-        if (cat === catKey) {
-          b.classList.remove('bg-gray-50', 'text-gray-900', 'border-gray-200/90');
-          b.classList.add('bg-zinc-950', 'text-white', 'border-primary', 'shadow-xs');
-          if (iconBox) {
-            iconBox.className = 'vanguardia-icon-box w-7 h-7 rounded-lg bg-primary text-white flex items-center justify-center transition-colors shrink-0';
-          }
-        } else {
-          b.classList.remove('bg-zinc-950', 'text-white', 'border-primary', 'shadow-xs');
-          b.classList.add('bg-gray-50', 'text-gray-900', 'border-gray-200/90');
-          if (iconBox) {
-            iconBox.className = 'vanguardia-icon-box w-7 h-7 rounded-lg bg-red-50 text-primary flex items-center justify-center transition-colors shrink-0';
-          }
-        }
-      });
-    };
+    // Showcase Ingeniería de Vanguardia (vanguardiaData, vanguardiaKeys, selectVanguardiaCategory) cargado desde src/js/modules/admin-extra-tabs.js
 
     function renderCMSAccessories(filterCat = 'all') {
       currentAccCategoryFilter = filterCat;
@@ -2895,8 +2606,11 @@
     // ==========================================
     // FUNCIONES DE APERTURA, CONTRASEÑA Y EDICIÓN DEL PANEL ADMIN
     // ==========================================
-    function openAdminPanel(initialTab = null) {
+    async function openAdminPanel(initialTab = null) {
       closeMegaMenu();
+      if (!adminAuthenticated && getAdminToken()) {
+        adminAuthenticated = await verifyAdminSession();
+      }
       if (!adminAuthenticated) {
         pendingAdminTabAfterAuth = initialTab;
         const loginModal = document.getElementById('admin-login-modal');
@@ -2934,26 +2648,37 @@
       }
     }
 
-    function submitAdminPassword(event) {
+    async function submitAdminPassword(event) {
       if (event) event.preventDefault();
       const passInput = document.getElementById('admin-password-input');
       const errEl = document.getElementById('admin-login-error');
+      const submitBtn = event && event.target ? event.target.querySelector('button[type="submit"]') : null;
       const entered = passInput ? passInput.value.trim() : '';
+      if (!entered) return;
 
-      if (entered === ADMIN_MASTER_PASSWORD) {
+      if (errEl) errEl.classList.add('hidden');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        await loginAdminWithServer(entered);
         adminAuthenticated = true;
-        currentAdminPassword = entered;
-        localStorage.setItem('redcover_admin_pass', entered);
         closeAdminLoginModal();
         showToast('Acceso Administrador Autorizado');
         launchAuthenticatedAdminPanel(pendingAdminTabAfterAuth);
         pendingAdminTabAfterAuth = null;
-      } else {
-        if (errEl) errEl.classList.remove('hidden');
+      } catch (err) {
+        adminAuthenticated = false;
+        clearAdminToken();
+        if (errEl) {
+          errEl.textContent = '❌ ' + (err.message || 'Contraseña incorrecta. Intenta nuevamente.');
+          errEl.classList.remove('hidden');
+        }
         if (passInput) {
           passInput.value = '';
           passInput.focus();
         }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     }
 
@@ -2996,6 +2721,7 @@
     function exitAdminMode() {
       adminModeActive = false;
       adminAuthenticated = false;
+      clearAdminToken();
       if (inlineTextEditingEnabled) toggleInlineTextEditing();
       const floatBar = document.getElementById('admin-floating-bar');
       if (floatBar) {
@@ -3163,15 +2889,17 @@
       };
 
       try {
-        const adminPass = (typeof currentAdminPassword !== 'undefined' ? currentAdminPassword : '') || ADMIN_MASTER_PASSWORD;
         const formData = new FormData();
         formData.append('image', file);
-        formData.append('password', adminPass);
         const res = await fetch('/api/upload-image', {
           method: 'POST',
-          headers: { 'x-admin-password': adminPass },
+          headers: getAdminAuthHeaders(),
           body: formData
         });
+        if (res.status === 401) {
+          showToast('⚠️ Sesión expirada. Inicia sesión nuevamente para subir imágenes.');
+          return;
+        }
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.url) {
@@ -3213,13 +2941,10 @@
         try {
           const formData = new FormData();
           formData.append('video', file);
-          formData.append('password', currentAdminPassword || ADMIN_MASTER_PASSWORD);
 
           const res = await fetch('/api/upload-video', {
             method: 'POST',
-            headers: {
-              'x-admin-password': currentAdminPassword || ADMIN_MASTER_PASSWORD
-            },
+            headers: getAdminAuthHeaders(),
             body: formData
           });
 
@@ -3241,13 +2966,10 @@
         try {
           const formData = new FormData();
           formData.append('image', file);
-          formData.append('password', currentAdminPassword || ADMIN_MASTER_PASSWORD);
 
           const res = await fetch('/api/upload-image', {
             method: 'POST',
-            headers: {
-              'x-admin-password': currentAdminPassword || ADMIN_MASTER_PASSWORD
-            },
+            headers: getAdminAuthHeaders(),
             body: formData
           });
 
@@ -3293,201 +3015,7 @@
       else if (tab === 'faqs') renderAdminFaqsTab(container);
     }
 
-    function renderAdminFaqsTab(container) {
-      if (!Array.isArray(cmsData.faqs) || cmsData.faqs.length === 0) {
-        cmsData.faqs = JSON.parse(JSON.stringify(defaultCMSData.faqs));
-      }
-      container.innerHTML = `
-        <div class="space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-gray-200">
-            <div>
-              <h3 class="text-base font-black text-gray-900">Preguntas Frecuentes (FAQ)</h3>
-              <p class="text-xs text-gray-500">Agrega, edita o elimina las preguntas que aparecen en la página principal.</p>
-            </div>
-            <button type="button" onclick="addAdminFaq()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-red-700 transition flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-sm">add</span> Agregar Pregunta
-            </button>
-          </div>
-          <div class="space-y-4">
-            ${cmsData.faqs.map((faq, idx) => `
-              <div class="bg-white p-4 rounded-2xl border border-gray-200 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Pregunta #${idx + 1}</span>
-                  <button type="button" onclick="deleteAdminFaq(${idx})" class="text-xs font-bold text-red-600 hover:text-red-700 flex items-center gap-1">
-                    <span class="material-symbols-outlined text-sm">delete</span> Eliminar
-                  </button>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-gray-700 mb-1">Pregunta</label>
-                  <input type="text" id="admin-faq-q-${idx}" value="${escapeHtml(faq.question)}" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold focus:border-primary focus:outline-none">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-gray-700 mb-1">Respuesta</label>
-                  <textarea id="admin-faq-a-${idx}" rows="3" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:border-primary focus:outline-none">${escapeHtml(faq.answer)}</textarea>
-                </div>
-                <div class="flex justify-end">
-                  <button type="button" onclick="saveAdminFaq(${idx})" class="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-black transition">
-                    Guardar cambios
-                  </button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function addAdminFaq() {
-      if (!Array.isArray(cmsData.faqs)) cmsData.faqs = [];
-      cmsData.faqs.push({
-        id: 'faq-' + Date.now(),
-        question: 'Nueva pregunta frecuente',
-        answer: 'Escribe aquí la respuesta para tus clientes.'
-      });
-      saveCMSState();
-      renderCMSFaqs();
-      switchAdminTab('faqs');
-    }
-
-    function saveAdminFaq(idx) {
-      const q = document.getElementById(`admin-faq-q-${idx}`)?.value?.trim() || '';
-      const a = document.getElementById(`admin-faq-a-${idx}`)?.value?.trim() || '';
-      if (!q || !a) {
-        showToast('⚠️ La pregunta y la respuesta no pueden estar vacías.');
-        return;
-      }
-      cmsData.faqs[idx] = { ...cmsData.faqs[idx], question: q, answer: a };
-      saveCMSState();
-      renderCMSFaqs();
-      showToast('✅ Pregunta frecuente guardada y actualizada.');
-    }
-
-    function deleteAdminFaq(idx) {
-      if (!confirm('¿Eliminar esta pregunta frecuente?')) return;
-      cmsData.faqs.splice(idx, 1);
-      saveCMSState();
-      renderCMSFaqs();
-      switchAdminTab('faqs');
-    }
-
-    let selectedAdminVanguardiaCat = 'iphone';
-    function renderAdminVanguardiaTab(container) {
-      const cats = [
-        { key: 'iphone', label: 'iPhone' },
-        { key: 'mac', label: 'MacBook' },
-        { key: 'ipad', label: 'iPad' },
-        { key: 'watch', label: 'Watch' },
-        { key: 'airpods', label: 'AirPods' },
-        { key: 'samsung', label: 'Samsung' },
-        { key: 'gafas', label: 'Gafas' },
-        { key: 'accesorios', label: 'Accesorios' }
-      ];
-      if (!cmsData.vanguardia) cmsData.vanguardia = {};
-      const current = cmsData.vanguardia[selectedAdminVanguardiaCat] || JSON.parse(JSON.stringify(vanguardiaData[selectedAdminVanguardiaCat]));
-
-      container.innerHTML = `
-        <div class="space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h4 class="text-sm font-extrabold text-gray-900">Ingeniería de Vanguardia (2 Tarjetas por Universo)</h4>
-              <p class="text-xs text-gray-500">Edita las tarjetas destacadas de cada categoría sin afectar tus demás productos ni configuraciones.</p>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${cats.map(c => `
-                <button type="button" onclick="selectedAdminVanguardiaCat='${c.key}'; renderAdminVanguardiaTab(document.getElementById('admin-tab-content'))" class="px-3 py-1.5 rounded-xl text-xs font-bold ${selectedAdminVanguardiaCat === c.key ? 'bg-primary text-white' : 'bg-white border border-gray-200 text-gray-700 hover:border-primary'}">${c.label}</button>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            ${[1, 2].map(num => {
-              const card = num === 1 ? current.card1 : current.card2;
-              return `
-                <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold text-gray-900 uppercase">Tarjeta ${num}</span>
-                    <img id="adm-van-prev-${num}" src="${card.img}" class="w-12 h-12 rounded-xl object-cover bg-zinc-900 border border-gray-300">
-                  </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div>
-                      <label class="text-[11px] font-bold text-gray-600">Etiqueta Superior (Badge)</label>
-                      <input id="adm-van-badge-${num}" type="text" value="${(card.badge || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-1.5 rounded-xl border border-gray-300 text-xs bg-white">
-                    </div>
-                    <div>
-                      <label class="text-[11px] font-bold text-gray-600">Subtítulo Rojo (Tag)</label>
-                      <input id="adm-van-tag-${num}" type="text" value="${(card.tag || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-1.5 rounded-xl border border-gray-300 text-xs bg-white">
-                    </div>
-                  </div>
-                  <div>
-                    <label class="text-[11px] font-bold text-gray-600">Título</label>
-                    <input id="adm-van-title-${num}" type="text" value="${(card.title || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-1.5 rounded-xl border border-gray-300 text-xs bg-white">
-                  </div>
-                  <div>
-                    <label class="text-[11px] font-bold text-gray-600">Descripción</label>
-                    <textarea id="adm-van-desc-${num}" rows="2" class="w-full px-3 py-1.5 rounded-xl border border-gray-300 text-xs bg-white">${card.desc || ''}</textarea>
-                  </div>
-                  <div>
-                    <label class="text-[11px] font-bold text-gray-600">URL de Imagen</label>
-                    <div class="flex gap-2">
-                      <input id="adm-van-img-${num}" type="text" value="${(card.img || '').replace(/"/g, '&quot;')}" oninput="document.getElementById('adm-van-prev-${num}').src=this.value" class="flex-1 px-3 py-1.5 rounded-xl border border-gray-300 text-xs bg-white">
-                      <label class="px-3 py-1.5 rounded-xl bg-zinc-900 text-white text-xs font-bold hover:bg-primary transition-colors cursor-pointer inline-flex items-center gap-1 shrink-0">
-                        Subir
-                        <input type="file" accept="image/*" class="hidden" onchange="handleAdminImageUpload(this, 'adm-van-img-${num}', 'adm-van-prev-${num}')">
-                      </label>
-                    </div>
-                  </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div>
-                      <label class="text-[11px] font-bold text-gray-600">Texto del Botón</label>
-                      <input id="adm-van-btn-${num}" type="text" value="${(card.btnText || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-1.5 rounded-xl border border-gray-300 text-xs bg-white">
-                    </div>
-                    <div>
-                      <label class="text-[11px] font-bold text-gray-600">Enlace (Link)</label>
-                      <input id="adm-van-link-${num}" type="text" value="${(card.link || '').replace(/"/g, '&quot;')}" class="w-full px-3 py-1.5 rounded-xl border border-gray-300 text-xs bg-white">
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <div class="flex justify-end">
-            <button type="button" onclick="saveAdminVanguardia('${selectedAdminVanguardiaCat}')" class="px-5 py-2.5 rounded-xl crimson-btn text-white text-xs font-bold shadow-md flex items-center gap-2">
-              <span class="material-symbols-outlined text-sm">save</span> Guardar Universo (${selectedAdminVanguardiaCat.toUpperCase()})
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function saveAdminVanguardia(catKey) {
-      if (!cmsData.vanguardia) cmsData.vanguardia = {};
-      cmsData.vanguardia[catKey] = {
-        card1: {
-          badge: document.getElementById('adm-van-badge-1').value.trim(),
-          tag: document.getElementById('adm-van-tag-1').value.trim(),
-          title: document.getElementById('adm-van-title-1').value.trim(),
-          desc: document.getElementById('adm-van-desc-1').value.trim(),
-          img: document.getElementById('adm-van-img-1').value.trim(),
-          btnText: document.getElementById('adm-van-btn-1').value.trim(),
-          link: document.getElementById('adm-van-link-1').value.trim()
-        },
-        card2: {
-          badge: document.getElementById('adm-van-badge-2').value.trim(),
-          tag: document.getElementById('adm-van-tag-2').value.trim(),
-          title: document.getElementById('adm-van-title-2').value.trim(),
-          desc: document.getElementById('adm-van-desc-2').value.trim(),
-          img: document.getElementById('adm-van-img-2').value.trim(),
-          btnText: document.getElementById('adm-van-btn-2').value.trim(),
-          link: document.getElementById('adm-van-link-2').value.trim()
-        }
-      };
-      saveCMSState();
-      if (typeof window.selectVanguardiaCategory === 'function') {
-        window.selectVanguardiaCategory(catKey);
-      }
-      showToast(`✅ Universo ${catKey.toUpperCase()} guardado y actualizado en vivo`);
-    }
+    // Pestañas FAQ y Vanguardia compartidas desde src/js/modules/admin-extra-tabs.js
 
     // ==========================================
     // TAB 1: GESTIÓN DE PRODUCTOS (CATÁLOGO PRINCIPAL)
@@ -5284,13 +4812,15 @@
       renderAdminIphone16ProTab(document.getElementById('admin-tab-content'));
     }
 
-    function resetStoreToFactoryDefaults() {
+    async function resetStoreToFactoryDefaults() {
+      if (!confirm('¿Restaurar todo el catálogo y textos del CMS a los valores de fábrica? Esta acción sobrescribirá la base de datos.')) return;
       localStorage.removeItem(CMS_STORAGE_KEY);
       allCatalogDevices = JSON.parse(JSON.stringify(factoryCatalogDevices));
       cmsData = JSON.parse(JSON.stringify(defaultCMSData));
       renderAllCMSContent();
       switchAdminTab(currentAdminTab);
-      showToast('Catálogo y configuración restaurados a los valores originales de fábrica');
+      await saveCMSState();
+      showToast('Catálogo y configuración restaurados y sincronizados');
     }
 
     // Inicializar Catálogo, CMS y Carrito al cargar la página
@@ -5305,7 +4835,7 @@
         const h = window.location.hash.replace('#', '');
         if (h === 'admin') {
           setTimeout(() => openAdminPanel(), 200);
-        } else if (['iphone', 'airpods', 'mac', 'ipad', 'watch', 'samsung'].includes(h)) {
+        } else if (['iphone', 'airpods', 'mac', 'ipad', 'watch', 'samsung', 'gafas'].includes(h)) {
           filterDevices(h);
         }
       }

@@ -23,273 +23,7 @@
 
   <!-- Compiled Tailwind CSS & Custom Styles -->
   <link rel="stylesheet" href="dist/css/styles.min.css">
-  <link rel="stylesheet" href="src/css/custom.css">
-
-  <style>
-    body {
-      background-color: #FAFAFC;
-      color: #18181B;
-      font-family: 'Inter', sans-serif;
-    }
-    .crimson-glow {
-      box-shadow: 0 10px 30px -5px rgba(239, 35, 60, 0.2);
-    }
-    .crimson-glow-sm {
-      box-shadow: 0 6px 20px -3px rgba(239, 35, 60, 0.3);
-    }
-    .crimson-border-glow {
-      border-color: #EF233C !important;
-      box-shadow: 0 0 0 2px rgba(239, 35, 60, 0.15), 0 4px 16px rgba(239, 35, 60, 0.1);
-    }
-    .crimson-btn {
-      background: linear-gradient(135deg, #EF233C 0%, #C50812 100%);
-      transition: all 0.25s ease;
-    }
-    .crimson-btn:hover {
-      background: linear-gradient(135deg, #FF334B 0%, #EF233C 100%);
-      box-shadow: 0 8px 24px rgba(239, 35, 60, 0.35);
-      transform: translateY(-1px);
-    }
-    .glass-tier-1 {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(228, 228, 231, 0.9);
-    }
-    .glass-tier-2 {
-      background: #FFFFFF;
-      border: 1px solid #E4E4E7;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
-    }
-    .titanium-divider {
-      height: 1px;
-      background: linear-gradient(90deg, rgba(228,228,231,0.2) 0%, rgba(228,228,231,1) 50%, rgba(228,228,231,0.2) 100%);
-    }
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.85); }
-    }
-    .led-pulse {
-      animation: pulse-dot 2s infinite ease-in-out;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #FAFAFC;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #D4D4D8;
-      border-radius: 3px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #A1A1AA;
-    }
-
-    /* ==========================================
-       SISTEMA DE MODO OSCURO COMPLETO (html.dark)
-       ========================================== */
-    html.dark body {
-      background-color: #09090B !important;
-      color: #F4F4F5 !important;
-    }
-    html.dark .glass-tier-1 {
-      background: rgba(15, 15, 18, 0.90) !important;
-      border-color: #27272A !important;
-    }
-    html.dark .glass-tier-2 {
-      background: #18181B !important;
-      border-color: #27272A !important;
-    }
-    html.dark .bg-white,
-    html.dark .bg-white\/90,
-    html.dark .bg-white\/95 {
-      background-color: #18181B !important;
-    }
-    html.dark .bg-gray-50,
-    html.dark .bg-gray-100 {
-      background-color: #27272A !important;
-    }
-    html.dark .text-gray-900,
-    html.dark .text-gray-800 {
-      color: #F4F4F5 !important;
-    }
-    html.dark .text-gray-700,
-    html.dark .text-gray-600 {
-      color: #A1A1AA !important;
-    }
-    html.dark .text-gray-500 {
-      color: #71717A !important;
-    }
-    html.dark .border-gray-200,
-    html.dark .border-gray-200\/80,
-    html.dark .border-gray-200\/90,
-    html.dark .border-gray-300,
-    html.dark .border-gray-100 {
-      border-color: #27272A !important;
-    }
-  
-    /* Premium Text Effect Styles (Inspirado en motion-primitives & text-effect) */
-    .text-effect-container {
-      display: inline-block;
-      overflow: visible;
-    }
-    .text-effect-char {
-      display: inline-block;
-      white-space: pre;
-      opacity: 0;
-      transform: translateY(24px) scale(0.92);
-      filter: blur(10px);
-      animation: textEffectFadeSlide 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .text-effect-word {
-      display: inline-block;
-      white-space: pre;
-      opacity: 0;
-      transform: translateY(18px);
-      filter: blur(8px);
-      animation: textEffectFadeSlide 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes textEffectFadeSlide {
-      0% {
-        opacity: 0;
-        transform: translateY(24px) scale(0.92);
-        filter: blur(10px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0px);
-      }
-    }
-
-    /* =========================================================================
-       METALLIC BUTTON SHADER EFFECT (Adapted from 21st.dev / @hyperiux/metallic-button)
-       ========================================================================= */
-    .metallic-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 9999px;
-      padding: 2px;
-      background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(120,120,125,0.3) 25%, rgba(255,255,255,0.85) 50%, rgba(80,80,85,0.3) 75%, rgba(239,35,60,0.5) 100%);
-      box-shadow: 0 4px 15px -2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      overflow: hidden;
-      cursor: pointer;
-      text-decoration: none;
-      z-index: 1;
-    }
-
-    .metallic-btn::before {
-      content: '';
-      position: absolute;
-      inset: -50%;
-      background: conic-gradient(from 0deg at 50% 50%, 
-        rgba(255, 255, 255, 0.9) 0deg, 
-        rgba(100, 100, 105, 0.2) 60deg, 
-        rgba(255, 255, 255, 0.85) 120deg, 
-        rgba(239, 35, 60, 0.6) 180deg, 
-        rgba(255, 255, 255, 0.95) 240deg, 
-        rgba(80, 80, 85, 0.2) 300deg, 
-        rgba(255, 255, 255, 0.9) 360deg);
-      opacity: 0.7;
-      transition: opacity 0.4s ease, transform 0.8s ease;
-      animation: metallicSheenSpin 7s linear infinite;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .metallic-btn:hover::before {
-      opacity: 1;
-      animation-duration: 2.5s;
-    }
-
-    @keyframes metallicSheenSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    .metallic-btn > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .metallic-btn-inner {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      width: 100%;
-      height: 100%;
-      border-radius: 9999px;
-      padding: 0.65rem 1.4rem;
-      background: radial-gradient(120% 120% at 50% 20%, #1c1c20 0%, #0a0a0c 100%);
-      color: #ffffff;
-      font-weight: 700;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.6);
-      transition: all 0.3s ease;
-    }
-
-    .metallic-btn:hover .metallic-btn-inner {
-      background: radial-gradient(120% 120% at 50% 10%, #26262c 0%, #0d0d10 100%);
-      color: #ffffff;
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), inset 0 -2px 6px rgba(0, 0, 0, 0.8);
-    }
-
-    .metallic-btn:active {
-      transform: scale(0.97);
-      box-shadow: 0 2px 8px -1px rgba(0, 0, 0, 0.6);
-    }
-
-    .metallic-btn-crimson {
-      background: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(239,35,60,0.6) 30%, rgba(255,255,255,0.9) 50%, rgba(180,10,25,0.5) 75%, rgba(255,255,255,0.7) 100%);
-      box-shadow: 0 6px 20px -3px rgba(239, 35, 60, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
-    }
-    .metallic-btn-crimson .metallic-btn-inner {
-      background: radial-gradient(120% 120% at 50% 15%, #ef233c 0%, #990317 100%);
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), inset 0 -2px 5px rgba(0, 0, 0, 0.5);
-    }
-    .metallic-btn-crimson:hover .metallic-btn-inner {
-      background: radial-gradient(120% 120% at 50% 10%, #ff3850 0%, #ba051e 100%);
-      box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.75), inset 0 -2px 6px rgba(0, 0, 0, 0.6);
-    }
-
-    .metallic-btn-silver .metallic-btn-inner {
-      background: radial-gradient(120% 120% at 50% 15%, #f4f4f6 0%, #e2e2e7 100%);
-      color: #18181b;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), inset 0 -1px 3px rgba(0, 0, 0, 0.15);
-    }
-    .metallic-btn-silver:hover .metallic-btn-inner {
-      background: radial-gradient(120% 120% at 50% 10%, #ffffff 0%, #ebebef 100%);
-      color: #000000;
-      box-shadow: inset 0 1px 3px rgba(255, 255, 255, 1), inset 0 -1px 4px rgba(0, 0, 0, 0.2);
-    }
-
-    .crimson-btn {
-      position: relative !important;
-      border-radius: 9999px !important;
-      border: 1px solid rgba(255, 255, 255, 0.35) !important;
-      background: linear-gradient(180deg, #ef233c 0%, #a80515 100%) !important;
-      box-shadow: 0 6px 18px -2px rgba(239, 35, 60, 0.42), inset 0 1px 1.5px rgba(255, 255, 255, 0.6), inset 0 -2px 4px rgba(0, 0, 0, 0.4) !important;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
-      overflow: hidden !important;
-    }
-    .crimson-btn:hover {
-      background: linear-gradient(180deg, #ff3850 0%, #c4061a 100%) !important;
-      box-shadow: 0 10px 24px -2px rgba(239, 35, 60, 0.55), inset 0 1.5px 2.5px rgba(255, 255, 255, 0.8), inset 0 -2px 5px rgba(0, 0, 0, 0.5) !important;
-      transform: translateY(-1px) scale(1.02) !important;
-    }
-    .crimson-btn:active {
-      transform: translateY(1px) scale(0.98) !important;
-      box-shadow: 0 3px 10px rgba(239, 35, 60, 0.35) !important;
-    }
-
-  </style>
+  <link rel="stylesheet" href="src/css/custom.css?v=2">
 </head>
 
 <body class="bg-[#FAFAFC] text-gray-900 antialiased selection:bg-red-100 selection:text-red-700 min-h-screen flex flex-col justify-between">
@@ -606,13 +340,14 @@
 
           <!-- Pestañas rápidas de categorías en el configurador -->
           <div class="flex flex-wrap items-center gap-1 pb-1">
-            <button type="button" data-cat="all" onclick="filterSwitcherCategory('all')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-bold bg-primary text-white shadow-xs transition-all">Todos (81)</button>
-            <button type="button" data-cat="iphone" onclick="filterSwitcherCategory('iphone')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">iPhone (34)</button>
-            <button type="button" data-cat="samsung" onclick="filterSwitcherCategory('samsung')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">Samsung (17)</button>
-            <button type="button" data-cat="airpods" onclick="filterSwitcherCategory('airpods')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">AirPods (7)</button>
-            <button type="button" data-cat="watch" onclick="filterSwitcherCategory('watch')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">Watch (7)</button>
-            <button type="button" data-cat="mac" onclick="filterSwitcherCategory('mac')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">Mac (9)</button>
-            <button type="button" data-cat="ipad" onclick="filterSwitcherCategory('ipad')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">iPad (7)</button>
+            <button type="button" data-cat="all" onclick="filterSwitcherCategory('all')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-bold bg-primary text-white shadow-xs transition-all">Todos</button>
+            <button type="button" data-cat="iphone" onclick="filterSwitcherCategory('iphone')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">iPhone</button>
+            <button type="button" data-cat="samsung" onclick="filterSwitcherCategory('samsung')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">Samsung</button>
+            <button type="button" data-cat="airpods" onclick="filterSwitcherCategory('airpods')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">AirPods</button>
+            <button type="button" data-cat="watch" onclick="filterSwitcherCategory('watch')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">Watch</button>
+            <button type="button" data-cat="mac" onclick="filterSwitcherCategory('mac')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">Mac</button>
+            <button type="button" data-cat="ipad" onclick="filterSwitcherCategory('ipad')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">iPad</button>
+            <button type="button" data-cat="gafas" onclick="filterSwitcherCategory('gafas')" class="cat-pill-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all">Gafas</button>
           </div>
 
           <select id="quick-device-switcher" onchange="switchConfiguredProduct(this.value)" class="w-full rounded-xl border-gray-300 bg-gray-50 text-xs font-bold text-gray-900 py-2.5 px-3 focus:border-primary focus:ring-primary">
@@ -854,7 +589,6 @@
             <button id="primary-action-btn" class="w-full py-4 px-6 rounded-full crimson-btn text-white text-sm font-bold shadow-lg flex items-center justify-center gap-2 uppercase tracking-wider transition-all" onclick="handlePrimaryAction()" type="button">
               <span class="material-symbols-outlined text-[20px]" id="primary-action-icon">shopping_bag</span>
               <span id="primary-action-text">Añadir a la bolsa RedCover</span>
-            </button>
             </button>
 
             <button type="button" onclick="sendCustomWhatsAppQuote()" class="w-full py-3 px-6 rounded-full bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-800 text-xs font-bold transition-all flex items-center justify-center gap-2">
@@ -1294,6 +1028,12 @@
         <button type="button" onclick="switchAdminTab('categories')" data-admin-tab="categories" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:border-primary flex items-center gap-1.5 whitespace-nowrap">
           <span class="material-symbols-outlined text-base">category</span> 7. Categorías
         </button>
+        <button type="button" onclick="switchAdminTab('vanguardia')" data-admin-tab="vanguardia" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:border-primary flex items-center gap-1.5 whitespace-nowrap">
+          <span class="material-symbols-outlined text-base">auto_awesome</span> 8. Ingeniería de Vanguardia
+        </button>
+        <button type="button" onclick="switchAdminTab('faqs')" data-admin-tab="faqs" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:border-primary flex items-center gap-1.5 whitespace-nowrap">
+          <span class="material-symbols-outlined text-base">help</span> 9. Preguntas Frecuentes
+        </button>
       </div>
 
       <!-- Body Content del Administrador -->
@@ -1317,8 +1057,8 @@
   
 
   <script src="src/data/catalog.js?v=2"></script>
-  <script src="src/js/modules/utils.js?v=4"></script>
-  <script src="src/js/configurator-main.js?v=10"></script>
-  <script src="src/js/configurator-hero.js?v=3"></script>
+  <script src="src/js/modules/utils.js?v=5"></script>
+  <script src="src/js/modules/admin-extra-tabs.js?v=1"></script>
+  <script src="src/js/configurator-main.js?v=11"></script>
 </body>
 </html>
