@@ -4554,48 +4554,53 @@
       window.open(`https://wa.me/${getActiveWhatsappNumber()}?text=${msg}`, '_blank');
     }
 
+    function filterAndScroll(category) {
+      closeMegaMenu();
+      window.location.href = `catalogo.html?cat=${encodeURIComponent(category || 'all')}`;
+    }
+
     const megaMenuData = {
       iphone: {
         categoryTitle: "Explorar iPhone",
         isFourColumns: true,
         primaryLinks: [
           { name: "Ver todos los iPhone", action: "filterAndScroll('iphone')", bold: true },
-          { name: "iPhone 18 Pro & 18 Pro Max", action: "openProductModal('iphone-18-pro-max')" },
-          { name: "iPhone Duo Plegable", action: "openProductModal('iphone-duo-fold')" },
-          { name: "iPhone 17 Pro & 17 Pro Max", action: "openProductModal('iphone-17-pro')" },
-          { name: "iPhone Air", action: "openProductModal('iphone-air')" },
-          { name: "iPhone 16 Pro Max", action: "openProductModal('iphone-16-pro-max')" }
+          { name: "iPhone 18 Pro & 18 Pro Max", action: "goToProduct('iphone-18-pro-max')" },
+          { name: "iPhone Duo Plegable", action: "goToProduct('iphone-duo-fold')" },
+          { name: "iPhone 17 Pro & 17 Pro Max", action: "goToProduct('iphone-17-pro')" },
+          { name: "iPhone Air", action: "goToProduct('iphone-air')" },
+          { name: "iPhone 16 Pro Max", action: "goToProduct('iphone-16-pro-max')" }
         ],
         nuevosTitle: "Nuevos",
         nuevosLinks: [
-          { name: "iPhone 18 Pro y 18 Pro Max", action: "openProductModal('iphone-18-pro-max')" },
-          { name: "iPhone 17", action: "openProductModal('iphone-17')" },
-          { name: "iPhone 16 Pro y Pro Max", action: "openProductModal('iphone-16-pro')" },
-          { name: "iPhone 16", action: "openProductModal('iphone-16')" },
-          { name: "iPhone 15", action: "openProductModal('iphone-15')" }
+          { name: "iPhone 18 Pro y 18 Pro Max", action: "goToProduct('iphone-18-pro-max')" },
+          { name: "iPhone 17", action: "goToProduct('iphone-17')" },
+          { name: "iPhone 16 Pro y Pro Max", action: "goToProduct('iphone-16-pro')" },
+          { name: "iPhone 16", action: "goToProduct('iphone-16')" },
+          { name: "iPhone 15", action: "goToProduct('iphone-15')" }
         ],
         exhibicionTitle: "De Exhibición",
         exhibicionLinks: [
-          { name: "iPhone 17 Pro Max", action: "openProductModal('iphone-17-pro-max')" },
-          { name: "iPhone 17 Pro", action: "openProductModal('iphone-17-pro')" },
-          { name: "iPhone 16 Pro Max", action: "openProductModal('iphone-16-pro-max')" },
-          { name: "iPhone 16 Pro", action: "openProductModal('iphone-16-pro')" },
-          { name: "iPhone 16 y 16 Plus", action: "openProductModal('iphone-16')" },
-          { name: "iPhone 15 Pro Max", action: "openProductModal('iphone-15-pro-max')" },
-          { name: "iPhone 15 Pro", action: "openProductModal('iphone-15-pro')" },
-          { name: "iPhone 15 y 15 Plus", action: "openProductModal('iphone-15')" },
-          { name: "iPhone 14 Pro Max y 14 Pro", action: "openProductModal('iphone-14-pro-max')" },
-          { name: "iPhone 14 y 14 Plus", action: "openProductModal('iphone-14')" },
-          { name: "iPhone 13 Pro Max y 13 Pro", action: "openProductModal('iphone-13-pro-max')" },
-          { name: "iPhone 13 y 13 mini", action: "openProductModal('iphone-13')" },
-          { name: "iPhone 12 Pro Max y 12", action: "openProductModal('iphone-12')" },
-          { name: "iPhone 11 Pro Max y 11", action: "openProductModal('iphone-11')" }
+          { name: "iPhone 17 Pro Max", action: "goToProduct('iphone-17-pro-max')" },
+          { name: "iPhone 17 Pro", action: "goToProduct('iphone-17-pro')" },
+          { name: "iPhone 16 Pro Max", action: "goToProduct('iphone-16-pro-max')" },
+          { name: "iPhone 16 Pro", action: "goToProduct('iphone-16-pro')" },
+          { name: "iPhone 16 y 16 Plus", action: "goToProduct('iphone-16')" },
+          { name: "iPhone 15 Pro Max", action: "goToProduct('iphone-15-pro-max')" },
+          { name: "iPhone 15 Pro", action: "goToProduct('iphone-15-pro')" },
+          { name: "iPhone 15 y 15 Plus", action: "goToProduct('iphone-15')" },
+          { name: "iPhone 14 Pro Max y 14 Pro", action: "goToProduct('iphone-14-pro-max')" },
+          { name: "iPhone 14 y 14 Plus", action: "goToProduct('iphone-14')" },
+          { name: "iPhone 13 Pro Max y 13 Pro", action: "goToProduct('iphone-13-pro-max')" },
+          { name: "iPhone 13 y 13 mini", action: "goToProduct('iphone-13')" },
+          { name: "iPhone 12 Pro Max y 12", action: "goToProduct('iphone-12')" },
+          { name: "iPhone 11 Pro Max y 11", action: "goToProduct('iphone-11')" }
         ],
         secondaryTitle: "Comprar & Servicios",
         secondaryLinks: [
-          { name: "Plan Canje", href: "#canje" },
+          { name: "Plan Canje", href: "plan-canje.html" },
           { name: "Financiación WhatsApp", action: "directFinanceWhatsApp('iPhone 18 Pro / Nuevos', 5999000)" },
-          { name: "Accesorios MagSafe", href: "#accesorios" },
+          { name: "Accesorios MagSafe", action: "goToAccessorySection('all')" },
           { name: "Garantía Oficial 1 Año", action: "openInfoModal('garantia')" },
           { name: "Comparar Modelos", href: "configuracion.html#comparativa" }
         ]
@@ -4604,15 +4609,15 @@
         categoryTitle: "Explorar AirPods",
         primaryLinks: [
           { name: "Ver todos los AirPods", action: "filterAndScroll('airpods')", bold: true },
-          { name: "AirPods 5 (Serie 5 • 2026)", action: "openProductModal('airpods-5')" },
-          { name: "AirPods Pro 3", action: "openProductModal('airpods-pro-3')" },
-          { name: "AirPods 4 ANC", action: "openProductModal('airpods-4-anc')" },
-          { name: "AirPods 4", action: "openProductModal('airpods-4')" }
+          { name: "AirPods 5 (Serie 5 • 2026)", action: "goToProduct('airpods-5')" },
+          { name: "AirPods Pro 3", action: "goToProduct('airpods-pro-3')" },
+          { name: "AirPods 4 ANC", action: "goToProduct('airpods-4-anc')" },
+          { name: "AirPods 4", action: "goToProduct('airpods-4')" }
         ],
         secondaryTitle: "Comprar AirPods",
         secondaryLinks: [
-          { name: "Comprar AirPods 5", action: "openProductModal('airpods-5')" },
-          { name: "Reservar AirPods Pro 3", action: "openProductModal('airpods-pro-3')" },
+          { name: "Comprar AirPods 5", action: "goToProduct('airpods-5')" },
+          { name: "Reservar AirPods Pro 3", action: "goToProduct('airpods-pro-3')" },
           { name: "Ver Catálogo de AirPods", action: "filterAndScroll('airpods')" },
           { name: "Financiar AirPods", action: "directFinanceWhatsApp('AirPods 5 / AirPods Pro 3', 729000)" }
         ],
@@ -4627,14 +4632,14 @@
         categoryTitle: "Explorar Samsung Galaxy",
         primaryLinks: [
           { name: "Ver Samsung Galaxy S26 y S25 Ultra", action: "filterAndScroll('samsung')", bold: true },
-          { name: "Galaxy S26 Ultra", action: "openProductModal('samsung-s26-ultra')" },
-          { name: "Galaxy S25 Ultra", action: "openProductModal('samsung-s25-ultra')" }
+          { name: "Galaxy S26 Ultra", action: "goToProduct('samsung-s26-ultra')" },
+          { name: "Galaxy S25 Ultra", action: "goToProduct('samsung-s25-ultra')" }
         ],
         secondaryTitle: "Comprar Samsung",
         secondaryLinks: [
-          { name: "Comprar Galaxy S26 Ultra", action: "openProductModal('samsung-s26-ultra')" },
-          { name: "Comprar Galaxy S25 Ultra", action: "openProductModal('samsung-s25-ultra')" },
-          { name: "Plan Canje Samsung", href: "#canje" },
+          { name: "Comprar Galaxy S26 Ultra", action: "goToProduct('samsung-s26-ultra')" },
+          { name: "Comprar Galaxy S25 Ultra", action: "goToProduct('samsung-s25-ultra')" },
+          { name: "Plan Canje Samsung", href: "plan-canje.html" },
           { name: "Financiación WhatsApp", action: "directFinanceWhatsApp('Samsung Galaxy S26 Ultra / S25 Ultra', 5599000)" }
         ],
         tertiaryTitle: "Respaldo Samsung",
@@ -4648,19 +4653,19 @@
         categoryTitle: "Explorar Gafas Meta AI",
         primaryLinks: [
           { name: "Ver todas las Gafas Meta", action: "filterAndScroll('gafas')", bold: true },
-          { name: "Ray-Ban Meta Wayfarer (Gen 3)", action: "openProductModal('rayban-meta-wayfarer-gen3')" },
-          { name: "Ray-Ban Meta Aviator (Gen 3)", action: "openProductModal('rayban-meta-aviator-gen3')" },
-          { name: "Ray-Ban Meta Wayfarer (Gen 2)", action: "openProductModal('rayban-meta-wayfarer-gen2')" },
-          { name: "Ray-Ban Meta Headliner (Gen 2)", action: "openProductModal('rayban-meta-headliner-gen2')" },
-          { name: "Ray-Ban Meta Skyler (Gen 2)", action: "openProductModal('rayban-meta-skyler-gen2')" },
-          { name: "Oakley Meta HSTN (Deportivas)", action: "openProductModal('oakley-meta-hstn')" },
-          { name: "Meta Starfire Kylie Edition", action: "openProductModal('meta-starfire-kylie')" }
+          { name: "Ray-Ban Meta Wayfarer (Gen 3)", action: "goToProduct('rayban-meta-wayfarer-gen3')" },
+          { name: "Ray-Ban Meta Aviator (Gen 3)", action: "goToProduct('rayban-meta-aviator-gen3')" },
+          { name: "Ray-Ban Meta Wayfarer (Gen 2)", action: "goToProduct('rayban-meta-wayfarer-gen2')" },
+          { name: "Ray-Ban Meta Headliner (Gen 2)", action: "goToProduct('rayban-meta-headliner-gen2')" },
+          { name: "Ray-Ban Meta Skyler (Gen 2)", action: "goToProduct('rayban-meta-skyler-gen2')" },
+          { name: "Oakley Meta HSTN (Deportivas)", action: "goToProduct('oakley-meta-hstn')" },
+          { name: "Meta Starfire Kylie Edition", action: "goToProduct('meta-starfire-kylie')" }
         ],
         secondaryTitle: "Comprar Gafas",
         secondaryLinks: [
-          { name: "Comprar Oakley Meta HSTN", action: "openProductModal('oakley-meta-hstn')" },
-          { name: "Comprar Meta Starfire Kylie", action: "openProductModal('meta-starfire-kylie')" },
-          { name: "Comprar Ray-Ban Meta Wayfarer", action: "openProductModal('rayban-meta-wayfarer')" },
+          { name: "Comprar Oakley Meta HSTN", action: "goToProduct('oakley-meta-hstn')" },
+          { name: "Comprar Meta Starfire Kylie", action: "goToProduct('meta-starfire-kylie')" },
+          { name: "Comprar Ray-Ban Meta Wayfarer", action: "goToProduct('rayban-meta-wayfarer')" },
           { name: "Financiación WhatsApp", action: "directFinanceWhatsApp('Gafas Meta AI', 1699000)" }
         ],
         tertiaryTitle: "Tecnología Meta AI",
@@ -4673,17 +4678,17 @@
         categoryTitle: "Explorar Apple Watch",
         primaryLinks: [
           { name: "Ver todos los Apple Watch", action: "filterAndScroll('watch')", bold: true },
-          { name: "Apple Watch Ultra 4", action: "openProductModal('watch-ultra-4')" },
-          { name: "Apple Watch Ultra 3", action: "openProductModal('watch-ultra-3')" },
-          { name: "Apple Watch Series 12", action: "openProductModal('watch-series-12')" },
-          { name: "Apple Watch Series 11", action: "openProductModal('watch-series-11')" },
-          { name: "Apple Watch SE 3", action: "openProductModal('watch-se-3')" }
+          { name: "Apple Watch Ultra 4", action: "goToProduct('watch-ultra-4')" },
+          { name: "Apple Watch Ultra 3", action: "goToProduct('watch-ultra-3')" },
+          { name: "Apple Watch Series 12", action: "goToProduct('watch-series-12')" },
+          { name: "Apple Watch Series 11", action: "goToProduct('watch-series-11')" },
+          { name: "Apple Watch SE 3", action: "goToProduct('watch-se-3')" }
         ],
         secondaryTitle: "Comprar Watch",
         secondaryLinks: [
           { name: "Ver Catálogo Apple Watch", action: "filterAndScroll('watch')" },
-          { name: "Correas y Cargadores", href: "#accesorios" },
-          { name: "Plan Canje Watch", href: "#canje" },
+          { name: "Correas y Cargadores", action: "goToAccessorySection('all')" },
+          { name: "Plan Canje Watch", href: "plan-canje.html" },
           { name: "Financiar Watch", action: "directFinanceWhatsApp('Apple Watch Ultra 3 / Series 12', 2499000)" }
         ],
         tertiaryTitle: "Más para Watch",
@@ -4697,17 +4702,17 @@
         categoryTitle: "Explorar Mac",
         primaryLinks: [
           { name: "Ver todos los Mac", action: "filterAndScroll('mac')", bold: true },
-          { name: 'MacBook Pro 14" y 16"', action: "openProductModal('macbook-pro-m5')" },
-          { name: 'MacBook Air 13" y 15"', action: "openProductModal('macbook-air-m5')" },
-          { name: 'iMac 24"', action: "openProductModal('imac-24-m4')" },
-          { name: "Mac Studio", action: "openProductModal('mac-studio-m4')" },
-          { name: "Mac mini", action: "openProductModal('mac-studio-m4')" }
+          { name: 'MacBook Pro 14" y 16"', action: "goToProduct('macbook-pro-m5')" },
+          { name: 'MacBook Air 13" y 15"', action: "goToProduct('macbook-air-m5')" },
+          { name: 'iMac 24"', action: "goToProduct('imac-24-m4')" },
+          { name: "Mac Studio", action: "goToProduct('mac-studio-m4')" },
+          { name: "Mac mini", action: "goToProduct('mac-mini-m4')" }
         ],
         secondaryTitle: "Comprar Mac",
         secondaryLinks: [
           { name: "Ver Catálogo de Mac", action: "filterAndScroll('mac')" },
-          { name: "Accesorios para Mac", href: "#accesorios" },
-          { name: "Plan Canje MacBook", href: "#canje" },
+          { name: "Accesorios para Mac", action: "goToAccessorySection('all')" },
+          { name: "Plan Canje MacBook", href: "plan-canje.html" },
           { name: "Financiar MacBook", action: "directFinanceWhatsApp('MacBook Pro / Air', 5899000)" }
         ],
         tertiaryTitle: "Más para Mac",
@@ -4721,15 +4726,15 @@
         categoryTitle: "Explorar iPad",
         primaryLinks: [
           { name: "Ver todos los iPad", action: "filterAndScroll('ipad')", bold: true },
-          { name: 'iPad Pro 11" y 13"', action: "openProductModal('ipad-pro-m5')" },
-          { name: 'iPad Air 11" y 13"', action: "openProductModal('ipad-air-m4')" },
-          { name: "iPad 11.ª Gen", action: "openProductModal('ipad-11-gen')" }
+          { name: 'iPad Pro 11" y 13"', action: "goToProduct('ipad-pro-m5')" },
+          { name: 'iPad Air 11" y 13"', action: "goToProduct('ipad-air-m4')" },
+          { name: "iPad 11.ª Gen", action: "goToProduct('ipad-11-gen')" }
         ],
         secondaryTitle: "Comprar iPad",
         secondaryLinks: [
           { name: "Ver Catálogo de iPad", action: "filterAndScroll('ipad')" },
-          { name: "Apple Pencil y Teclados", href: "#accesorios" },
-          { name: "Plan Canje iPad", href: "#canje" },
+          { name: "Apple Pencil y Teclados", action: "goToAccessorySection('pencil', 'Pencil')" },
+          { name: "Plan Canje iPad", href: "plan-canje.html" },
           { name: "Financiar iPad", action: "directFinanceWhatsApp('iPad Pro / iPad Air', 3599000)" }
         ],
         tertiaryTitle: "Más para iPad",
@@ -4742,18 +4747,18 @@
       accesorios: {
         categoryTitle: "Explorar Accesorios",
         primaryLinks: [
-          { name: "Ver todos los Accesorios", href: "#accesorios", bold: true },
-          { name: "Cubo de 20W y 40W", href: "#accesorios" },
-          { name: "Apple Pencil USB-C y Pencil Pro", href: "#accesorios" },
-          { name: "Cable USB-C y Lightning", href: "#accesorios" },
-          { name: "AirTag", href: "#accesorios" }
+          { name: "Ver todos los Accesorios", action: "goToAccessorySection('all')", bold: true },
+          { name: "Cubo de 20W y 40W", action: "goToAccessorySection('carga', 'Cubo')" },
+          { name: "Apple Pencil USB-C y Pencil Pro", action: "goToAccessorySection('pencil', 'Pencil')" },
+          { name: "Cable USB-C y Lightning", action: "goToAccessorySection('cables', 'Cable')" },
+          { name: "AirTag", action: "goToAccessorySection('airtag', 'AirTag')" }
         ],
         secondaryTitle: "Categorías",
         secondaryLinks: [
-          { name: "Cubos de Carga", href: "#accesorios" },
-          { name: "Apple Pencil", href: "#accesorios" },
-          { name: "Cables", href: "#accesorios" },
-          { name: "AirTag", href: "#accesorios" }
+          { name: "Cubos de Carga", action: "goToAccessorySection('carga', 'Cubo')" },
+          { name: "Apple Pencil", action: "goToAccessorySection('pencil', 'Pencil')" },
+          { name: "Cables", action: "goToAccessorySection('cables', 'Cable')" },
+          { name: "AirTag", action: "goToAccessorySection('airtag', 'AirTag')" }
         ],
         tertiaryTitle: "Respaldo",
         tertiaryLinks: [
@@ -4764,15 +4769,15 @@
       canje: {
         categoryTitle: "Plan Canje RedCover",
         primaryLinks: [
-          { name: "Cotizar mi Equipo", href: "#canje", bold: true },
-          { name: "Canjear iPhone", href: "#canje" },
-          { name: "Canjear MacBook", href: "#canje" },
-          { name: "Canjear iPad", href: "#canje" }
+          { name: "Cotizar mi Equipo", href: "plan-canje.html", bold: true },
+          { name: "Canjear iPhone", href: "plan-canje.html" },
+          { name: "Canjear MacBook", href: "plan-canje.html" },
+          { name: "Canjear iPad", href: "plan-canje.html" }
         ],
         secondaryTitle: "¿Cómo Funciona?",
         secondaryLinks: [
-          { name: "1. Cotiza tu equipo", href: "#canje" },
-          { name: "2. Recibe tu bono", href: "#canje" },
+          { name: "1. Cotiza tu equipo", href: "plan-canje.html" },
+          { name: "2. Recibe tu bono", href: "plan-canje.html" },
           { name: "3. Asesoría por WhatsApp", action: "sendCanjeToWhatsApp()" }
         ],
         tertiaryTitle: "Ventajas",
@@ -4784,9 +4789,9 @@
       tiendas: {
         categoryTitle: "Tiendas RedCover",
         primaryLinks: [
-          { name: "Ver Sedes en Bogotá", href: "#tiendas", bold: true },
-          { name: "C.C. Caribe • Local 136", href: "#tiendas" },
-          { name: "C.C. Caribe • Local 197", href: "#tiendas" }
+          { name: "Ver Sedes en Bogotá", href: "index.html#tiendas", bold: true },
+          { name: "C.C. Caribe • Local 136", href: "index.html#tiendas" },
+          { name: "C.C. Caribe • Local 197", href: "index.html#tiendas" }
         ],
         secondaryTitle: "Servicios",
         secondaryLinks: [
@@ -4795,8 +4800,8 @@
         ],
         tertiaryTitle: "Horarios",
         tertiaryLinks: [
-          { name: "San Andresito de la 38", href: "#tiendas" },
-          { name: "Lun a Sáb: 9:30am - 7:30pm", href: "#tiendas" }
+          { name: "San Andresito de la 38", href: "index.html#tiendas" },
+          { name: "Lun a Sáb: 9:30am - 7:30pm", href: "index.html#tiendas" }
         ]
       }
     };
@@ -4934,7 +4939,7 @@
       btn.addEventListener('mouseenter', () => openMegaMenu(menuKey));
       btn.addEventListener('click', (e) => {
         e.preventDefault();
-        if (activeMenuKey === menuKey) closeMegaMenu();
+        if (activeMenuKey === menuKey) navigateTopMenuCategory(menuKey);
         else openMegaMenu(menuKey);
       });
     });

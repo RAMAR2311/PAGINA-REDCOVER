@@ -277,3 +277,58 @@ function migrateLegacyCMSData(data) {
   }
   return data;
 }
+
+function goToProduct(productId) {
+  if (!productId) return;
+  if (typeof closeMegaMenu === 'function') closeMegaMenu();
+  try {
+    localStorage.setItem('redcover_selected_device_id', productId);
+  } catch (e) {}
+  if (typeof switchConfiguredProduct === 'function') {
+    switchConfiguredProduct(productId);
+    return;
+  }
+  window.location.href = `configuracion.html?id=${encodeURIComponent(productId)}`;
+}
+
+function goToAccessorySection(catId = 'all', searchTerm = '') {
+  if (typeof closeMegaMenu === 'function') closeMegaMenu();
+  const accSection = document.getElementById('accesorios');
+  const accGrid = document.getElementById('accessories-grid');
+  if (typeof renderCMSAccessories === 'function' && accSection && accGrid) {
+    renderCMSAccessories(catId || 'all');
+    accSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const params = new URLSearchParams();
+  params.set('cat', 'accesorios');
+  if (searchTerm) params.set('q', searchTerm);
+  window.location.href = `catalogo.html?${params.toString()}`;
+}
+
+function navigateTopMenuCategory(menuKey) {
+  if (!menuKey) return;
+  if (typeof closeMegaMenu === 'function') closeMegaMenu();
+  if (menuKey === 'canje') {
+    window.location.href = 'plan-canje.html';
+    return;
+  }
+  if (menuKey === 'accesorios') {
+    goToAccessorySection('all');
+    return;
+  }
+  if (menuKey === 'tiendas') {
+    const tiendasSec = document.getElementById('tiendas');
+    if (tiendasSec) {
+      tiendasSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.location.href = 'index.html#tiendas';
+    }
+    return;
+  }
+  if (typeof filterAndScroll === 'function' && document.getElementById('catalogo-dispositivos')) {
+    filterAndScroll(menuKey);
+    return;
+  }
+  window.location.href = `catalogo.html?cat=${encodeURIComponent(menuKey)}`;
+}
