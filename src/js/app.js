@@ -147,9 +147,13 @@
 
     function filterAndScroll(category) {
       closeMegaMenu();
-      filterDevices(category);
       const sec = document.getElementById('catalogo-dispositivos');
-      if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+      if (sec) {
+        filterDevices(category);
+        sec.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      window.location.href = `catalogo.html?cat=${encodeURIComponent(category || 'all')}`;
     }
 
     // ==========================================
@@ -2140,7 +2144,7 @@
               </div>
 
               <!-- Compact Luxury Image Showcase con altura fija uniforme -->
-              <div class="my-2.5 rounded-xl overflow-hidden h-36 bg-zinc-950 flex items-center justify-center relative cursor-pointer border ${card.darkTheme ? 'border-zinc-800' : 'border-gray-100'}" onclick="if('${card.categoryTarget}'==='accesorios'){document.getElementById('accesorios').scrollIntoView({behavior:'smooth'});}else{filterAndScroll('${card.categoryTarget}');}">
+              <div class="my-2.5 rounded-xl overflow-hidden h-36 bg-zinc-950 flex items-center justify-center relative cursor-pointer border ${card.darkTheme ? 'border-zinc-800' : 'border-gray-100'}" onclick="if('${card.categoryTarget}'==='accesorios'){goToAccessorySection('all');}else{filterAndScroll('${card.categoryTarget}');}">
                 <img src="${card.img}" alt="${card.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
                 <span class="absolute bottom-2 left-2.5 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-mono font-semibold text-zinc-200 border border-white/15">
@@ -2149,7 +2153,7 @@
               </div>
 
               <!-- Titulo y Descripcion con alturas fijas de linea para alineacion milimetrica -->
-              <h3 class="text-sm sm:text-base font-extrabold tracking-tight leading-snug mt-2 cursor-pointer hover:text-primary transition-colors h-11 line-clamp-2" onclick="if('${card.categoryTarget}'==='accesorios'){document.getElementById('accesorios').scrollIntoView({behavior:'smooth'});}else{filterAndScroll('${card.categoryTarget}');}">${card.title}</h3>
+              <h3 class="text-sm sm:text-base font-extrabold tracking-tight leading-snug mt-2 cursor-pointer hover:text-primary transition-colors h-11 line-clamp-2" onclick="if('${card.categoryTarget}'==='accesorios'){goToAccessorySection('all');}else{filterAndScroll('${card.categoryTarget}');}">${card.title}</h3>
               <p class="text-[11px] ${card.darkTheme ? 'text-zinc-400' : 'text-gray-500'} leading-relaxed mt-1 h-8 line-clamp-2">${card.desc}</p>
             </div>
 
@@ -2169,7 +2173,7 @@
                     </span>
                   </a>
                 ` : ''}
-                <button type="button" onclick="if('${card.categoryTarget}'==='accesorios'){document.getElementById('accesorios').scrollIntoView({behavior:'smooth'});}else{filterAndScroll('${card.categoryTarget}');}" class="metallic-btn metallic-btn-crimson !p-0.5 w-full text-center cursor-pointer">
+                <button type="button" onclick="if('${card.categoryTarget}'==='accesorios'){goToAccessorySection('all');}else{filterAndScroll('${card.categoryTarget}');}" class="metallic-btn metallic-btn-crimson !p-0.5 w-full text-center cursor-pointer">
                   <span class="metallic-btn-inner !py-1.5 !px-2 text-[11px] font-bold w-full justify-center gap-1">
                     ${card.btnText} <span class="material-symbols-outlined text-xs">chevron_right</span>
                   </span>
@@ -4837,7 +4841,7 @@
         if (h === 'admin') {
           setTimeout(() => openAdminPanel(), 200);
         } else if (['iphone', 'airpods', 'mac', 'ipad', 'watch', 'samsung', 'gafas'].includes(h)) {
-          filterDevices(h);
+          filterAndScroll(h);
         }
       }
     });

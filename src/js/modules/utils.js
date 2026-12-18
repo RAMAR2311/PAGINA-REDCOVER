@@ -275,6 +275,17 @@ function migrateLegacyCMSData(data) {
       return faq;
     });
   }
+  if (Array.isArray(data.deviceCategories)) {
+    const requiredCats = [
+      { id: 'samsung', name: 'Samsung Galaxy', shortName: 'Samsung', subtitle: 'Serie S26 y Serie S25', icon: 'phone_android' },
+      { id: 'gafas', name: 'Gafas Ray-Ban', shortName: 'Gafas Ray-Ban', subtitle: 'Wayfarer, Skyler y Headliner', icon: 'eyeglasses' }
+    ];
+    requiredCats.forEach(cat => {
+      if (!data.deviceCategories.some(c => c && c.id === cat.id)) {
+        data.deviceCategories.push(cat);
+      }
+    });
+  }
   return data;
 }
 

@@ -148,13 +148,13 @@
           <span class="material-symbols-outlined text-sm">dark_mode</span> Modo Oscuro
         </button>
       </div>
-      <a onclick="document.getElementById('mobile-menu').classList.add('hidden'); window.location.href='catalogo.html?cat=iphone'" class="block text-base font-semibold text-gray-800 hover:text-primary" href="catalogo.html">iPhone</a>
-      <a onclick="document.getElementById('mobile-menu').classList.add('hidden'); window.location.href='catalogo.html?cat=airpods'" class="block text-base font-semibold text-gray-800 hover:text-primary" href="catalogo.html">AirPods</a>
-      <a onclick="document.getElementById('mobile-menu').classList.add('hidden'); window.location.href='catalogo.html?cat=watch'" class="block text-base font-medium text-gray-700 hover:text-primary" href="catalogo.html">Apple Watch</a>
-      <a onclick="document.getElementById('mobile-menu').classList.add('hidden'); window.location.href='catalogo.html?cat=mac'" class="block text-base font-medium text-gray-700 hover:text-primary" href="catalogo.html">Mac</a>
-      <a onclick="document.getElementById('mobile-menu').classList.add('hidden'); window.location.href='catalogo.html?cat=ipad'" class="block text-base font-medium text-gray-700 hover:text-primary" href="catalogo.html">iPad</a>
-      <a onclick="document.getElementById('mobile-menu').classList.add('hidden'); window.location.href='catalogo.html?cat=samsung'" class="block text-base font-semibold text-gray-800 hover:text-primary" href="catalogo.html">Samsung Galaxy</a>
-      <a onclick="document.getElementById('mobile-menu').classList.add('hidden'); window.location.href='catalogo.html?cat=gafas'" class="block text-base font-semibold text-gray-800 hover:text-primary" href="catalogo.html">Gafas Ray-Ban Meta</a>
+      <a onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block text-base font-semibold text-gray-800 hover:text-primary" href="catalogo.html?cat=iphone">iPhone</a>
+      <a onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block text-base font-semibold text-gray-800 hover:text-primary" href="catalogo.html?cat=airpods">AirPods</a>
+      <a onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block text-base font-medium text-gray-700 hover:text-primary" href="catalogo.html?cat=watch">Apple Watch</a>
+      <a onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block text-base font-medium text-gray-700 hover:text-primary" href="catalogo.html?cat=mac">Mac</a>
+      <a onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block text-base font-medium text-gray-700 hover:text-primary" href="catalogo.html?cat=ipad">iPad</a>
+      <a onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block text-base font-semibold text-gray-800 hover:text-primary" href="catalogo.html?cat=samsung">Samsung Galaxy</a>
+      <a onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block text-base font-semibold text-gray-800 hover:text-primary" href="catalogo.html?cat=gafas">Gafas Ray-Ban Meta</a>
       <a onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block text-base font-medium text-gray-700 hover:text-primary" href="catalogo.html?tipo=accesorios">Accesorios</a>
       <a onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block text-base font-medium text-gray-700 hover:text-primary" href="plan-canje.html">Plan Canje</a>
       <a onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="block text-base font-medium text-gray-700 hover:text-primary" href="#tiendas">Nuestras Tiendas en Bogotá</a>
@@ -190,7 +190,8 @@
         <button type="button" onclick="triggerQuickSearch('Ultra 3')" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-red-50 hover:text-primary transition-colors font-medium">Watch Ultra 3</button>
         <button type="button" onclick="triggerQuickSearch('iPad Pro')" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-red-50 hover:text-primary transition-colors font-medium">iPad Pro M5</button>
         <button type="button" onclick="triggerQuickSearch('Mac mini')" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-red-50 hover:text-primary transition-colors font-medium">Mac mini M4</button>
-        <button type="button" onclick="triggerQuickSearch('AirPods')" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-red-50 hover:text-primary transition-colors font-medium">AirPods Pro 2</button>
+        <button type="button" onclick="triggerQuickSearch('AirPods')" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-red-50 hover:text-primary transition-colors font-medium">AirPods Pro 3</button>
+        <button type="button" onclick="triggerQuickSearch('Meta')" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-red-50 hover:text-primary transition-colors font-medium">Gafas Meta AI</button>
         <button type="button" onclick="triggerQuickSearch('MagSafe')" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-red-50 hover:text-primary transition-colors font-medium">MagSafe</button>
       </div>
       <!-- Resultados dinámicos -->
@@ -1393,10 +1394,13 @@
           RedCover Colombia
         </div>
         <div class="flex flex-wrap items-center gap-5 text-xs font-medium">
-          <a onclick="window.location.href='catalogo.html?cat=iphone'" class="hover:text-primary transition-colors cursor-pointer" href="catalogo.html">iPhone</a>
-          <a onclick="window.location.href='catalogo.html?cat=watch'" class="hover:text-primary transition-colors cursor-pointer" href="catalogo.html">Apple Watch</a>
-          <a onclick="window.location.href='catalogo.html?cat=mac'" class="hover:text-primary transition-colors cursor-pointer" href="catalogo.html">MacBook</a>
-          <a onclick="window.location.href='catalogo.html?cat=ipad'" class="hover:text-primary transition-colors cursor-pointer" href="catalogo.html">iPad</a>
+          <a class="hover:text-primary transition-colors" href="catalogo.html?cat=iphone">iPhone</a>
+          <a class="hover:text-primary transition-colors" href="catalogo.html?cat=airpods">AirPods</a>
+          <a class="hover:text-primary transition-colors" href="catalogo.html?cat=watch">Apple Watch</a>
+          <a class="hover:text-primary transition-colors" href="catalogo.html?cat=mac">MacBook</a>
+          <a class="hover:text-primary transition-colors" href="catalogo.html?cat=ipad">iPad</a>
+          <a class="hover:text-primary transition-colors" href="catalogo.html?cat=samsung">Samsung</a>
+          <a class="hover:text-primary transition-colors" href="catalogo.html?cat=gafas">Gafas Meta AI</a>
           <a class="hover:text-primary transition-colors" href="#ofertas">Ofertas</a>
           <a class="hover:text-primary transition-colors" href="plan-canje.html">Plan Canje</a>
           <a class="hover:text-primary transition-colors" href="catalogo.html?tipo=accesorios">Accesorios</a>
@@ -1429,9 +1433,9 @@
   <!-- Interactive JavaScript Logic -->
   <!-- Scripts Modulares -->
   <script src="src/data/catalog.js?v=2"></script>
-  <script src="src/js/modules/utils.js?v=8"></script>
+  <script src="src/js/modules/utils.js?v=9"></script>
   <script src="src/js/modules/admin-extra-tabs.js?v=2"></script>
-  <script src="src/js/app.js?v=9"></script>
+  <script src="src/js/app.js?v=10"></script>
   <script src="src/js/hero.js?v=2"></script>
 </body>
 </html>
