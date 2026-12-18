@@ -122,3 +122,58 @@ async function verifyAdminSession() {
     return false;
   }
 }
+
+const RETOMA_LIST_VERSION = '2026-12-v2';
+
+const DEFAULT_RETOMA_DEVICES = [
+  { name: 'iPhone 17 Pro Max (256 GB)', value: 3200000 },
+  { name: 'iPhone 17 Pro (256 GB)', value: 3000000 },
+  { name: 'iPhone 17 Air (256 GB) ($2.100.000 - $2.200.000)', value: 2200000 },
+  { name: 'iPhone 16 Pro Max (512 GB)', value: 2500000 },
+  { name: 'iPhone 16 Pro Max (256 GB)', value: 2300000 },
+  { name: 'iPhone 16 Pro (256 GB)', value: 2100000 },
+  { name: 'iPhone 16 Pro (128 GB)', value: 2000000 },
+  { name: 'iPhone 16 (128 GB)', value: 1600000 },
+  { name: 'iPhone 16e (128 GB)', value: 1200000 },
+  { name: 'iPhone 15 Pro Max (512 GB)', value: 2200000 },
+  { name: 'iPhone 15 Pro Max (256 GB)', value: 2000000 },
+  { name: 'iPhone 15 Pro (256 GB)', value: 1500000 },
+  { name: 'iPhone 15 Pro (128 GB)', value: 1400000 },
+  { name: 'iPhone 15 (128 GB)', value: 1000000 },
+  { name: 'iPhone 14 Pro Max (256 GB)', value: 1500000 },
+  { name: 'iPhone 14 Pro Max (128 GB)', value: 1400000 },
+  { name: 'iPhone 14 Pro (256 GB)', value: 1300000 },
+  { name: 'iPhone 14 Pro (128 GB)', value: 1200000 },
+  { name: 'iPhone 14 Plus (128 GB)', value: 900000 },
+  { name: 'iPhone 14 (128 GB)', value: 600000 },
+  { name: 'iPhone 13 Pro Max (256 GB)', value: 1300000 },
+  { name: 'iPhone 13 Pro Max (128 GB)', value: 1200000 },
+  { name: 'iPhone 13 Pro (256 GB)', value: 1100000 },
+  { name: 'iPhone 13 Pro (128 GB)', value: 1000000 },
+  { name: 'iPhone 13 (128 GB)', value: 500000 },
+  { name: 'iPhone 12 Pro Max (256 GB)', value: 900000 },
+  { name: 'iPhone 12 Pro Max (128 GB)', value: 800000 },
+  { name: 'iPhone 12 Pro (256 GB)', value: 700000 },
+  { name: 'iPhone 12 Pro (128 GB)', value: 600000 },
+  { name: 'iPhone 12 (128 GB)', value: 500000 },
+  { name: 'iPhone 12 (64 GB)', value: 400000 },
+  { name: 'iPhone 11 Pro Max (256 GB)', value: 650000 },
+  { name: 'iPhone 11 Pro Max (64 GB)', value: 500000 },
+  { name: 'iPhone 11 Pro (256 GB)', value: 400000 },
+  { name: 'iPhone 11 Pro (64 GB)', value: 300000 },
+  { name: 'iPhone 11 (128 GB)', value: 300000 },
+  { name: 'iPhone 11 (64 GB)', value: 200000 },
+  { name: 'Samsung Galaxy S26 Ultra (512 GB)', value: 2900000 },
+  { name: 'Samsung Galaxy S26 Ultra (256 GB)', value: 2700000 },
+  { name: 'Samsung Galaxy S25 Ultra (512 GB)', value: 2300000 },
+  { name: 'Samsung Galaxy S25 Ultra (256 GB)', value: 2100000 },
+  { name: 'Samsung Galaxy S24 Ultra (256 GB)', value: 1500000 }
+];
+
+function calculateRetomaValue(baseValue, batteryDeduction = 0, conditionFactor = 1.0) {
+  const base = Number(baseValue) || 0;
+  if (base <= 0) return 0;
+  const deduction = Math.max(0, Number(batteryDeduction) || 0);
+  const factor = Number(conditionFactor) || 1.0;
+  return Math.max(0, Math.round(base * factor) - deduction);
+}

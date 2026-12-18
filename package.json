@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node server/index.js",
     "optimize:catalog": "node scripts/extract-base64-to-webp.js",
+    "update:retomas": "node scripts/update-retomas-db.js",
     "build:css": "node ./node_modules/tailwindcss/lib/cli.js -i ./src/css/input.css -o ./dist/css/styles.min.css --minify",
     "watch:css": "node ./node_modules/tailwindcss/lib/cli.js -i ./src/css/input.css -o ./dist/css/styles.min.css --watch"
   },

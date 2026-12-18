@@ -523,18 +523,21 @@
     const batteryTag = document.getElementById('battery-tag');
     const conditionTag = document.getElementById('condition-tag');
 
-    let currentBatteryFactor = 1.0;
-    let currentBatteryLabel = 'Óptima (≥ 85%)';
+    let currentBatteryDeduction = 0;
+    let currentBatteryLabel = '≥ 84% (Precio máximo)';
     let currentConditionFactor = 1.0;
     let currentConditionLabel = 'Impecable (Sin detalles)';
 
     function getCurrentCanjeAmount() {
-      const baseValue = parseFloat(deviceSelect.value);
-      return Math.round(baseValue * currentConditionFactor * currentBatteryFactor);
+      const baseValue = deviceSelect ? parseFloat(deviceSelect.value) : 0;
+      if (typeof calculateRetomaValue === 'function') {
+        return calculateRetomaValue(baseValue, currentBatteryDeduction, currentConditionFactor);
+      }
+      return Math.max(0, Math.round(baseValue * currentConditionFactor) - currentBatteryDeduction);
     }
 
     function recalculateCanje() {
-      calculatedBonus.innerText = formatCOP(getCurrentCanjeAmount());
+      if (calculatedBonus) calculatedBonus.innerText = formatCOP(getCurrentCanjeAmount());
     }
 
     if (deviceSelect) {
@@ -549,8 +552,9 @@
         });
         btn.classList.remove('border-gray-300', 'text-gray-600', 'border');
         btn.classList.add('border-primary', 'text-primary', 'border-2', 'font-bold');
-        currentBatteryFactor = parseFloat(btn.getAttribute('data-battery-factor'));
-        currentBatteryLabel = btn.getAttribute('data-label') || '≥ 85%';
+        const rawDeduction = btn.getAttribute('data-battery-deduction');
+        currentBatteryDeduction = rawDeduction !== null ? parseInt(rawDeduction, 10) || 0 : 0;
+        currentBatteryLabel = btn.getAttribute('data-label') || '≥ 84%';
         if (batteryTag) batteryTag.innerText = currentBatteryLabel;
         recalculateCanje();
       });
@@ -1352,7 +1356,7 @@
         {
           id: 'faq-canje',
           question: '¿Cómo funciona el Plan Canje para entregar mi equipo actual?',
-          answer: 'Cotizas tu iPhone, MacBook o iPad actual en 3 pasos desde Plan Canje para obtener un bono estimado (hasta $2.500.000 según modelo). Al entregarlo en tienda realizamos una revisión técnica de 10 minutos para validar batería, estética y que esté libre de iCloud o reportes, además de realizar el borrado seguro de tus datos.'
+          answer: 'Cotizas tu iPhone (11 al 17) o Samsung Galaxy (S24 al S26 Ultra) en Plan Canje usando nuestra guía de precios máximos (hasta $3.200.000 según modelo). Recibimos teléfonos sin avisos del sistema y sin batería para cambio; si la batería está por debajo del 84% baja $100.000. Al entregarlo realizamos revisión técnica y borrado seguro frente a ti.'
         },
         {
           id: 'faq-envios',
@@ -1374,7 +1378,7 @@
         guaranteeText: "RedCover Colombia • Equipos Originales y Factura legal DIAN",
         stockLocation: "San Andresito de la 38 C.C. Caribe (Locales 136 y 197)",
         installmentText: "o 24 cuotas",
-        tradeInTitle: "Plan Canje RedCover: Ahorra hasta $2.500.000",
+        tradeInTitle: "Plan Canje RedCover: Recibe hasta $3.200.000",
         baseDeviceId: "iphone-16-pro"
       },
       heroFlagships: {
@@ -1826,31 +1830,12 @@
         }
       ],
       canjeConfig: {
+        version: RETOMA_LIST_VERSION,
         badge: 'Renovación Inteligente RedCover',
         title: 'Plan Canje Oficial:',
-        maxText: 'Recibe hasta $4.200.000 COP.',
-        desc: 'Calcula en segundos cuánto te damos por tu equipo actual según su modelo, porcentaje de batería y estado físico. El bono se descuenta inmediatamente de tu carrito o financiación.',
-        devices: [
-          { name: 'iPhone 17 Pro Max (256GB - 1TB)', value: 4200000 },
-          { name: 'iPhone 17 Pro (128GB - 512GB)', value: 3800000 },
-          { name: 'iPhone 16 Pro Max (256GB - 1TB)', value: 3450000 },
-          { name: 'iPhone 16 Pro (128GB - 512GB)', value: 3100000 },
-          { name: 'iPhone 16 / 16 Plus', value: 2550000 },
-          { name: 'iPhone 15 Pro Max (256GB - 512GB)', value: 2950000 },
-          { name: 'iPhone 15 Pro (128GB - 256GB)', value: 2600000 },
-          { name: 'iPhone 15 / 15 Plus', value: 2100000 },
-          { name: 'iPhone 14 Pro Max', value: 2350000 },
-          { name: 'iPhone 14 Pro', value: 2050000 },
-          { name: 'iPhone 14 / 14 Plus', value: 1650000 },
-          { name: 'iPhone 13 Pro Max / 13 Pro', value: 1800000 },
-          { name: 'iPhone 13 / 12 Pro Max', value: 1350000 },
-          { name: 'iPhone 12 / iPhone 11', value: 950000 },
-          { name: 'MacBook Pro / Air (Chip M1, M2, M3 o M4)', value: 3200000 },
-          { name: 'iPad Pro / iPad Air (Chip M1, M2 o M4)', value: 2100000 },
-          { name: 'Apple Watch Ultra / Series 8, 9, 10 o 11', value: 1200000 },
-          { name: 'Samsung Galaxy S25 Ultra / Z Fold 6', value: 3400000 },
-          { name: 'Samsung Galaxy S24 Ultra / S24+', value: 2600000 }
-        ]
+        maxText: 'Recibe hasta $3.200.000 COP.',
+        desc: 'Guía de precios máximos de retoma. Recibimos teléfonos sin avisos y sin batería para cambio; si la batería está por debajo del 84% se descuentan $100.000 COP.',
+        devices: JSON.parse(JSON.stringify(DEFAULT_RETOMA_DEVICES))
       },
       stores: [
         {
@@ -1894,6 +1879,9 @@
         }
         if (parsed.cmsData) {
           cmsData = Object.assign(JSON.parse(JSON.stringify(defaultCMSData)), parsed.cmsData);
+          if (!cmsData.canjeConfig || cmsData.canjeConfig.version !== RETOMA_LIST_VERSION) {
+            cmsData.canjeConfig = JSON.parse(JSON.stringify(defaultCMSData.canjeConfig));
+          }
           hydrated = true;
         }
         return hydrated;
@@ -1927,6 +1915,9 @@
           allCatalogDevices = remote.devices;
           if (remote.cmsData) {
             cmsData = Object.assign(JSON.parse(JSON.stringify(defaultCMSData)), remote.cmsData);
+            if (!cmsData.canjeConfig || cmsData.canjeConfig.version !== RETOMA_LIST_VERSION) {
+              cmsData.canjeConfig = JSON.parse(JSON.stringify(defaultCMSData.canjeConfig));
+            }
           }
           try {
             localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify({ devices: allCatalogDevices, cmsData }));
@@ -4100,6 +4091,7 @@
 
     function saveAdminCanjeTexts() {
       cmsData.whatsappNumber = document.getElementById('adm-wa-num').value.trim() || '573001234567';
+      cmsData.canjeConfig.version = RETOMA_LIST_VERSION;
       cmsData.canjeConfig.maxText = document.getElementById('adm-canje-max').value;
       cmsData.canjeConfig.desc = document.getElementById('adm-canje-desc').value;
       saveCMSState();
@@ -4110,6 +4102,7 @@
     function saveCanjeDeviceOption(idx) {
       const item = cmsData.canjeConfig.devices[idx];
       if (!item) return;
+      cmsData.canjeConfig.version = RETOMA_LIST_VERSION;
       item.name = document.getElementById(`adm-cdev-name-${idx}`).value;
       item.value = parseInt(document.getElementById(`adm-cdev-val-${idx}`).value, 10) || 1000000;
       saveCMSState();
@@ -4118,6 +4111,7 @@
     }
 
     function addCanjeDeviceOption() {
+      cmsData.canjeConfig.version = RETOMA_LIST_VERSION;
       cmsData.canjeConfig.devices.unshift({
         name: 'Nuevo Modelo Apple para Canje',
         value: 2500000
@@ -4129,6 +4123,7 @@
 
     function deleteCanjeDeviceOption(idx) {
       if (cmsData.canjeConfig.devices.length <= 1) return;
+      cmsData.canjeConfig.version = RETOMA_LIST_VERSION;
       cmsData.canjeConfig.devices.splice(idx, 1);
       saveCMSState();
       renderCMSCanjeAndStores();
@@ -4520,7 +4515,7 @@
           guaranteeText: "RedCover Colombia • Equipos Originales y Factura legal DIAN",
           stockLocation: "San Andresito de la 38 C.C. Caribe (Locales 136 y 197)",
           installmentText: "o 24 cuotas",
-          tradeInTitle: "Plan Canje RedCover: Ahorra hasta $2.500.000",
+          tradeInTitle: "Plan Canje RedCover: Recibe hasta $3.200.000",
           baseDeviceId: "iphone-16-pro"
         };
       }

@@ -397,12 +397,23 @@
               <span class="text-sm text-gray-900 font-bold">Plan Canje RedCover</span>
             </div>
             <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-50 text-primary border border-red-200">
-              Ahorra hasta $2.000.000
+              Recibe hasta $3.200.000
             </span>
           </div>
           <p class="text-xs text-gray-600 leading-relaxed">
-            Entrega tu smartphone actual y te descontamos su valor de inmediato según su modelo, salud de batería y estado cosmético.
+            Entrega tu smartphone actual y te descontamos su valor de inmediato. <strong>Precios máximos de referencia</strong> según modelo, salud de batería y estado físico.
           </p>
+          <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-900 space-y-1">
+            <div class="font-extrabold flex items-center gap-1.5 text-amber-800">
+              <span class="material-symbols-outlined text-sm">info</span>
+              Condiciones para recibir tu equipo (Precios Máximos):
+            </div>
+            <ul class="list-disc pl-4 space-y-0.5 text-amber-900/90">
+              <li>Teléfonos que <strong>no tengan batería para cambio</strong>.</li>
+              <li>Teléfonos que <strong>no tengan avisos</strong> en el sistema.</li>
+              <li>Si la batería está por debajo del <strong>84%</strong>, baja <strong>$100.000 COP</strong>.</li>
+            </ul>
+          </div>
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <button class="py-2.5 px-3 rounded-xl border border-gray-200 text-xs font-medium text-gray-700 bg-gray-50 hover:border-primary transition-all text-center" id="tradein-yes" onclick="toggleTradeIn(true)" type="button">
               Sí, entregar teléfono
@@ -416,32 +427,9 @@
           <div class="hidden pt-4 border-t border-gray-100 space-y-4" id="tradein-drawer">
             <!-- 1. Modelo actual -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">1. Selecciona tu teléfono actual:</label>
+              <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">1. Selecciona tu teléfono actual (Precio máximo):</label>
               <select id="tradein-device-select" class="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs text-gray-900 font-medium focus:border-primary focus:ring-1 focus:ring-primary outline-none" onchange="calculateTradeInDiscount()">
                 <option value="0">Seleccionar dispositivo...</option>
-                <option value="2500000">Samsung Galaxy S25 Ultra (512GB) — Hasta -$2.500.000 COP</option>
-                <option value="2200000">Samsung Galaxy S24 Ultra (256GB) — Hasta -$2.200.000 COP</option>
-                <option value="1900000">Samsung Galaxy Z Fold 6 (256GB) — Hasta -$1.900.000 COP</option>
-                <option value="1400000">Samsung Galaxy S24+ / S24 (256GB) — Hasta -$1.400.000 COP</option>
-                <option value="2000000">iPhone 15 Pro Max (256GB) — Hasta -$2.000.000 COP</option>
-                <option value="1650000">iPhone 15 Pro (128GB) — Hasta -$1.650.000 COP</option>
-                <option value="1500000">iPhone 15 Plus (128GB) — Hasta -$1.500.000 COP</option>
-                <option value="1400000">iPhone 15 (128GB) — Hasta -$1.400.000 COP</option>
-                <option value="1250000">iPhone 14 Pro Max (256GB) — Hasta -$1.250.000 COP</option>
-                <option value="1100000">iPhone 14 Pro (128GB) — Hasta -$1.100.000 COP</option>
-                <option value="1000000">iPhone 14 Plus (128GB) — Hasta -$1.000.000 COP</option>
-                <option value="950000">iPhone 14 (128GB) — Hasta -$950.000 COP</option>
-                <option value="1000000">iPhone 13 Pro Max (128GB) — Hasta -$1.000.000 COP</option>
-                <option value="900000">iPhone 13 Pro (128GB) — Hasta -$900.000 COP</option>
-                <option value="750000">iPhone 13 (128GB) — Hasta -$750.000 COP</option>
-                <option value="650000">iPhone 13 mini (128GB) — Hasta -$650.000 COP</option>
-                <option value="700000">iPhone 12 Pro Max (128GB) — Hasta -$700.000 COP</option>
-                <option value="650000">iPhone 12 Pro (128GB) — Hasta -$650.000 COP</option>
-                <option value="550000">iPhone 12 (64GB) — Hasta -$550.000 COP</option>
-                <option value="480000">iPhone 12 mini (64GB) — Hasta -$480.000 COP</option>
-                <option value="520000">iPhone 11 Pro Max (64GB) — Hasta -$520.000 COP</option>
-                <option value="450000">iPhone 11 Pro (64GB) — Hasta -$450.000 COP</option>
-                <option value="380000">iPhone 11 (64GB) — Hasta -$380.000 COP</option>
               </select>
             </div>
 
@@ -449,23 +437,18 @@
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label class="block text-xs font-bold uppercase tracking-wider text-gray-700">2. Condición de la Batería</label>
-                <span id="tradein-battery-tag" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">≥ 85% (Óptima)</span>
+                <span id="tradein-battery-tag" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">≥ 84% (Precio máximo)</span>
               </div>
-              <div class="grid grid-cols-3 gap-2" id="tradein-battery-group">
-                <button type="button" data-bfactor="1.0" data-blabel="≥ 85% (Óptima)" class="tradein-battery-btn p-2 rounded-xl border-2 border-primary bg-white text-primary text-xs font-bold flex flex-col items-center gap-1 shadow-sm transition-all" onclick="selectTradeInBattery(this, 1.0, '≥ 85% (Óptima)')">
+              <div class="grid grid-cols-2 gap-2" id="tradein-battery-group">
+                <button type="button" data-bdeduction="0" data-blabel="≥ 84% (Precio máximo)" class="tradein-battery-btn p-2.5 rounded-xl border-2 border-primary bg-white text-primary text-xs font-bold flex flex-col items-center gap-1 shadow-sm transition-all" onclick="selectTradeInBattery(this, 0, '≥ 84% (Precio máximo)')">
                   <span class="material-symbols-outlined text-base text-emerald-500">battery_full</span>
-                  <span>≥ 85%</span>
-                  <span class="text-[9px] text-gray-500 font-normal">Óptima</span>
+                  <span>≥ 84%</span>
+                  <span class="text-[10px] text-gray-500 font-normal">Precio máximo</span>
                 </button>
-                <button type="button" data-bfactor="0.92" data-blabel="80% - 84% (Normal)" class="tradein-battery-btn p-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-700 text-xs font-medium flex flex-col items-center gap-1 hover:border-primary transition-all" onclick="selectTradeInBattery(this, 0.92, '80% - 84% (Normal)')">
+                <button type="button" data-bdeduction="100000" data-blabel="< 84% (-$100.000, sin cambio)" class="tradein-battery-btn p-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-700 text-xs font-medium flex flex-col items-center gap-1 hover:border-primary transition-all" onclick="selectTradeInBattery(this, 100000, '< 84% (-$100.000, sin cambio)')">
                   <span class="material-symbols-outlined text-base text-amber-500">battery_5_bar</span>
-                  <span>80% - 84%</span>
-                  <span class="text-[9px] text-gray-500 font-normal">Normal</span>
-                </button>
-                <button type="button" data-bfactor="0.80" data-blabel="< 80% (Mantenimiento)" class="tradein-battery-btn p-2 rounded-xl border border-gray-200 bg-gray-50 text-gray-700 text-xs font-medium flex flex-col items-center gap-1 hover:border-primary transition-all" onclick="selectTradeInBattery(this, 0.80, '< 80% (Mantenimiento)')">
-                  <span class="material-symbols-outlined text-base text-red-500">battery_alert</span>
-                  <span>< 80%</span>
-                  <span class="text-[9px] text-gray-500 font-normal">Servicio</span>
+                  <span>Por debajo de 84%</span>
+                  <span class="text-[10px] text-red-600 font-semibold">Baja $100.000 (sin aviso)</span>
                 </button>
               </div>
             </div>
@@ -595,15 +578,6 @@
               <span class="material-symbols-outlined text-[18px] text-emerald-500">chat</span>
               <span>Hablar con un Asesor por WhatsApp</span>
             </button>
-          </div>
-
-          <!-- Shipping Delivery Estimator -->
-          <div class="pt-3 border-t border-gray-100 space-y-1.5 text-xs text-gray-600">
-            <div class="flex items-center gap-2 text-gray-900 font-medium">
-              <span class="material-symbols-outlined text-primary text-[18px]">local_shipping</span>
-              <span><strong>Envío express asegurado:</strong> Llega mañana a Bogotá D.C. y principales ciudades.</span>
-            </div>
-            <p class="text-[11px] pl-6 text-gray-500">O retira sin costo en nuestras 2 tiendas en Bogotá: <strong>San Andresito de la 38, Centro Comercial Caribe, Locales 136 y 197</strong>.</p>
           </div>
         </div>
 
@@ -1057,8 +1031,8 @@
   
 
   <script src="src/data/catalog.js?v=2"></script>
-  <script src="src/js/modules/utils.js?v=5"></script>
+  <script src="src/js/modules/utils.js?v=6"></script>
   <script src="src/js/modules/admin-extra-tabs.js?v=1"></script>
-  <script src="src/js/configurator-main.js?v=11"></script>
+  <script src="src/js/configurator-main.js?v=12"></script>
 </body>
 </html>

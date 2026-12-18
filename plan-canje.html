@@ -113,12 +113,26 @@
       <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-gray-900 tracking-tight leading-tight">
         Renueva tu equipo y recibe hasta <br class="hidden sm:inline"/>
         <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary via-red-600 to-zinc-900">
-          $4.900.000 COP de bono directo
+          $3.200.000 COP de bono máximo
         </span>
       </h1>
       <p class="text-sm sm:text-base text-gray-600 max-w-2xl mx-auto leading-relaxed">
-        Calcula el valor de retoma de tu dispositivo Apple actual en 3 simples pasos. Puedes aplicarlo de inmediato a tu nuevo equipo o coordinar el cambio con un asesor.
+        Calcula el valor de retoma de tu iPhone (11 al 17) o Samsung Galaxy (S24 al S26 Ultra) en 3 simples pasos. <strong>Importante: estos son los precios máximos de referencia.</strong>
       </p>
+    </div>
+
+    <!-- CONDICIONES IMPORTANTES DE RETOMA -->
+    <div class="mb-6 rounded-2xl bg-amber-50 border border-amber-200 p-4 sm:p-5 text-left shadow-sm">
+      <div class="flex items-center gap-2 text-amber-900 font-black text-xs sm:text-sm uppercase tracking-wide mb-2">
+        <span class="material-symbols-outlined text-amber-600 text-lg">rule</span>
+        Condiciones de Lista de Precios a Recibir (Precios Máximos)
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-amber-950/90">
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 text-base">check_circle</span> Teléfonos que <strong>no tengan batería para cambio</strong>.</div>
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 text-base">check_circle</span> Teléfonos que <strong>no tengan avisos</strong> en el sistema.</div>
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-amber-600 text-base">battery_alert</span> Si la batería está por debajo del <strong>84%</strong>, baja <strong>$100.000 COP</strong>.</div>
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-base">info</span> <strong>Importante:</strong> valores mostrados son el <strong>precio máximo a recibir</strong>.</div>
+      </div>
     </div>
 
     <!-- TARJETA PRINCIPAL DEL COTIZADOR (2 Columnas en Desktop) -->
@@ -134,7 +148,7 @@
               <span class="w-5 h-5 rounded-full bg-primary text-white text-[10px] flex items-center justify-center font-bold">1</span>
               Selecciona tu dispositivo actual
             </label>
-            <span class="text-[11px] font-semibold text-gray-500">iPhone • Mac • iPad • Watch</span>
+            <span class="text-[11px] font-semibold text-gray-500">iPhone 11–17 • Samsung S24–S26</span>
           </div>
 
           <!-- Selector con lista de dispositivos -->
@@ -156,25 +170,20 @@
               Condición de la Batería
             </label>
             <span id="canje-battery-badge" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-              Óptima (≥ 85%)
+              ≥ 84% (Precio máximo)
             </span>
           </div>
 
-          <div class="grid grid-cols-3 gap-2.5" id="canje-battery-grid">
-            <button type="button" data-factor="1.0" data-label="Óptima (≥ 85%)" class="canje-battery-btn p-3 rounded-2xl border-2 border-primary bg-red-50/30 text-primary text-center transition-all flex flex-col items-center gap-1 shadow-xs cursor-pointer">
+          <div class="grid grid-cols-2 gap-2.5" id="canje-battery-grid">
+            <button type="button" data-deduction="0" data-label="≥ 84% (Precio máximo)" class="canje-battery-btn p-3 rounded-2xl border-2 border-primary bg-red-50/30 text-primary text-center transition-all flex flex-col items-center gap-1 shadow-xs cursor-pointer">
               <span class="material-symbols-outlined text-xl text-emerald-600">battery_full</span>
-              <span class="text-xs font-black">≥ 85%</span>
-              <span class="text-[10px] text-gray-600 font-medium">Óptima</span>
+              <span class="text-xs font-black">84% o más</span>
+              <span class="text-[10px] text-gray-600 font-medium">Aplica precio máximo</span>
             </button>
-            <button type="button" data-factor="0.92" data-label="Normal (80% - 84%)" class="canje-battery-btn p-3 rounded-2xl border border-gray-200 bg-white hover:border-gray-300 text-gray-700 text-center transition-all flex flex-col items-center gap-1 cursor-pointer">
+            <button type="button" data-deduction="100000" data-label="< 84% (-$100.000, sin cambio)" class="canje-battery-btn p-3 rounded-2xl border border-gray-200 bg-white hover:border-gray-300 text-gray-700 text-center transition-all flex flex-col items-center gap-1 cursor-pointer">
               <span class="material-symbols-outlined text-xl text-amber-500">battery_5_bar</span>
-              <span class="text-xs font-bold">80% - 84%</span>
-              <span class="text-[10px] text-gray-500 font-medium">Normal</span>
-            </button>
-            <button type="button" data-factor="0.80" data-label="Mantenimiento (< 80%)" class="canje-battery-btn p-3 rounded-2xl border border-gray-200 bg-white hover:border-gray-300 text-gray-700 text-center transition-all flex flex-col items-center gap-1 cursor-pointer">
-              <span class="material-symbols-outlined text-xl text-red-500">battery_alert</span>
-              <span class="text-xs font-bold">&lt; 80%</span>
-              <span class="text-[10px] text-gray-500 font-medium">Mantenimiento</span>
+              <span class="text-xs font-bold">Por debajo de 84%</span>
+              <span class="text-[10px] text-red-600 font-semibold">Baja $100.000 (sin aviso de cambio)</span>
             </button>
           </div>
         </div>
@@ -247,13 +256,13 @@
           <!-- Valor Numérico Gigante -->
           <div>
             <div class="text-[11px] text-zinc-400 uppercase font-bold tracking-wider mb-1">
-              Bono de canje para tu nuevo Apple:
+              Precio máximo estimado de retoma:
             </div>
             <div id="canje-total-display" class="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-red-100 to-primary tracking-tight">
-              $3.250.000 COP
+              $3.200.000 COP
             </div>
             <div class="text-[11px] text-zinc-400 mt-1">
-              * Sujeto a validación técnica física en tienda o contraentrega.
+              * Sujeto a revisión física en tienda (sin avisos ni batería para cambio).
             </div>
           </div>
 
@@ -264,11 +273,11 @@
             </div>
             <div class="flex items-center justify-between text-xs border-b border-zinc-800 pb-2">
               <span class="text-zinc-400">Dispositivo:</span>
-              <span id="summary-device-name" class="font-bold text-white text-right truncate max-w-[200px]">iPhone 15 Pro Max</span>
+              <span id="summary-device-name" class="font-bold text-white text-right truncate max-w-[200px]">iPhone 17 Pro Max (256 GB)</span>
             </div>
             <div class="flex items-center justify-between text-xs border-b border-zinc-800 pb-2">
               <span class="text-zinc-400">Batería:</span>
-              <span id="summary-battery-text" class="font-bold text-emerald-400">Óptima (≥ 85%)</span>
+              <span id="summary-battery-text" class="font-bold text-emerald-400">≥ 84% (Precio máximo)</span>
             </div>
             <div class="flex items-center justify-between text-xs">
               <span class="text-zinc-400">Estética:</span>
@@ -321,50 +330,28 @@
   </div>
 
   <!-- Scripts -->
-  <script src="src/data/catalog.js"></script>
+  <script src="src/data/catalog.js?v=2"></script>
+  <script src="src/js/modules/utils.js?v=6"></script>
   <script>
     // Inicialización del Cotizador Oficial de Plan Canje
     (function() {
-      // 1. Obtener datos del CMS o defaults
       let cms = null;
       try {
-        const stored = localStorage.getItem('redcover_cms_data');
-        if (stored) cms = JSON.parse(stored);
+        const stored = localStorage.getItem('redcover_cms_state_v9') || localStorage.getItem('redcover_cms_data');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          cms = (parsed && parsed.cmsData) ? parsed.cmsData : parsed;
+        }
       } catch (e) {}
 
-      const defaultDevices = [
-        { name: 'iPhone 17 Pro Max (256GB - 1TB)', value: 4200000 },
-        { name: 'iPhone 17 Pro (128GB - 512GB)', value: 3800000 },
-        { name: 'iPhone 16 Pro Max (256GB - 1TB)', value: 3500000 },
-        { name: 'iPhone 16 Pro (128GB - 512GB)', value: 3100000 },
-        { name: 'iPhone 16 / 16 Plus (128GB)', value: 2600000 },
-        { name: 'iPhone 15 Pro Max (256GB)', value: 3250000 },
-        { name: 'iPhone 15 Pro (128GB)', value: 2850000 },
-        { name: 'iPhone 15 (128GB)', value: 2400000 },
-        { name: 'iPhone 14 Pro Max (256GB)', value: 2200000 },
-        { name: 'iPhone 14 Pro (128GB)', value: 1900000 },
-        { name: 'iPhone 14 (128GB)', value: 1500000 },
-        { name: 'iPhone 13 Pro Max (128GB)', value: 1550000 },
-        { name: 'iPhone 13 Pro (128GB)', value: 1450000 },
-        { name: 'iPhone 13 (128GB)', value: 1150000 },
-        { name: 'iPhone 12 Pro Max (128GB)', value: 1050000 },
-        { name: 'iPhone 12 (64GB)', value: 820000 },
-        { name: 'iPhone 11 Pro Max (64GB)', value: 850000 },
-        { name: 'iPhone 11 (64GB)', value: 600000 },
-        { name: 'MacBook Pro 14 M4 Pro (512GB)', value: 4900000 },
-        { name: 'MacBook Pro 14 M3 Pro (512GB)', value: 3900000 },
-        { name: 'MacBook Air M4 (256GB)', value: 3300000 },
-        { name: 'MacBook Air M3 (256GB)', value: 2850000 },
-        { name: 'MacBook Air M2 (256GB)', value: 2400000 },
-        { name: 'iPad Pro 11 M4 OLED (256GB)', value: 3400000 },
-        { name: 'iPad Air M2 (128GB)', value: 2100000 },
-        { name: 'Apple Watch Ultra 2 (49mm)', value: 2200000 },
-        { name: 'Apple Watch Series 10 (46mm)', value: 1250000 }
-      ];
+      const fallbackDevices = (typeof DEFAULT_RETOMA_DEVICES !== 'undefined' && Array.isArray(DEFAULT_RETOMA_DEVICES))
+        ? DEFAULT_RETOMA_DEVICES
+        : [];
 
-      const devicesList = (cms && cms.canjeConfig && Array.isArray(cms.canjeConfig.devices) && cms.canjeConfig.devices.length > 0)
+      const hasValidVersion = cms && cms.canjeConfig && cms.canjeConfig.version === (typeof RETOMA_LIST_VERSION !== 'undefined' ? RETOMA_LIST_VERSION : '');
+      let devicesList = (hasValidVersion && Array.isArray(cms.canjeConfig.devices) && cms.canjeConfig.devices.length > 0)
         ? cms.canjeConfig.devices
-        : defaultDevices;
+        : fallbackDevices;
 
       const deviceSelect = document.getElementById('canje-device-select');
       const batteryBadge = document.getElementById('canje-battery-badge');
@@ -375,35 +362,62 @@
       const summaryCondition = document.getElementById('summary-condition-text');
       const navWaBtn = document.getElementById('nav-wa-btn');
 
-      const waPhone = (cms && cms.whatsappNumber) ? cms.whatsappNumber : '573001234567';
-      if (navWaBtn) {
-        navWaBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent('Hola RedCover Colombia 👋 Quiero asesoría sobre el Plan Canje.')}`;
-      }
+      let waPhone = (cms && cms.whatsappNumber) ? cms.whatsappNumber : '573001234567';
+      const refreshWaHref = () => {
+        if (navWaBtn) {
+          navWaBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent('Hola RedCover Colombia 👋 Quiero asesoría sobre el Plan Canje.')}`;
+        }
+      };
+      refreshWaHref();
 
-      // Llenar selector de dispositivos
-      deviceSelect.innerHTML = devicesList.map(d => `
-        <option value="${d.value}">${d.name} — Hasta $${parseInt(d.value).toLocaleString('es-CO')} COP</option>
-      `).join('');
+      const populateSelect = () => {
+        deviceSelect.innerHTML = devicesList.map(d => `
+          <option value="${d.value}">${d.name} — Máx $${parseInt(d.value, 10).toLocaleString('es-CO')} COP</option>
+        `).join('');
+      };
+      populateSelect();
 
-      let batteryFactor = 1.0;
-      let batteryLabel = 'Óptima (≥ 85%)';
+      let batteryDeduction = 0;
+      let batteryLabel = '≥ 84% (Precio máximo)';
       let conditionFactor = 1.0;
       let conditionLabel = 'Impecable (Sin detalles)';
 
-      function formatCOP(val) {
+      function formatCOPVal(val) {
         return '$' + Math.round(val).toLocaleString('es-CO') + ' COP';
       }
 
       function updateCalculation() {
         const baseValue = parseFloat(deviceSelect.value) || 0;
-        const total = Math.round(baseValue * batteryFactor * conditionFactor);
-        const selText = deviceSelect.options[deviceSelect.selectedIndex].text.split(' — ')[0];
+        const total = typeof calculateRetomaValue === 'function'
+          ? calculateRetomaValue(baseValue, batteryDeduction, conditionFactor)
+          : Math.max(0, Math.round(baseValue * conditionFactor) - batteryDeduction);
+        const selOpt = deviceSelect.options[deviceSelect.selectedIndex];
+        const selText = selOpt ? selOpt.text.split(' — ')[0] : '';
 
-        totalDisplay.innerText = formatCOP(total);
+        totalDisplay.innerText = formatCOPVal(total);
         if (summaryDevice) summaryDevice.innerText = selText;
         if (summaryBattery) summaryBattery.innerText = batteryLabel;
         if (summaryCondition) summaryCondition.innerText = conditionLabel;
       }
+
+      // Sincronizar con PostgreSQL (/api/catalog) sin sobreescribir con versiones viejas
+      fetch('/api/catalog', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && data.cmsData) {
+            if (data.cmsData.whatsappNumber) {
+              waPhone = data.cmsData.whatsappNumber;
+              refreshWaHref();
+            }
+            const cfg = data.cmsData.canjeConfig;
+            if (cfg && cfg.version === (typeof RETOMA_LIST_VERSION !== 'undefined' ? RETOMA_LIST_VERSION : '') && Array.isArray(cfg.devices) && cfg.devices.length > 0) {
+              devicesList = cfg.devices;
+              populateSelect();
+              updateCalculation();
+            }
+          }
+        })
+        .catch(() => {});
 
       // Evento de selección de dispositivo
       deviceSelect.addEventListener('change', updateCalculation);
@@ -419,7 +433,7 @@
           btn.classList.remove('border-gray-200', 'bg-white', 'text-gray-700', 'border');
           btn.classList.add('border-primary', 'bg-red-50/30', 'text-primary', 'border-2', 'shadow-xs');
 
-          batteryFactor = parseFloat(btn.getAttribute('data-factor'));
+          batteryDeduction = parseInt(btn.getAttribute('data-deduction'), 10) || 0;
           batteryLabel = btn.getAttribute('data-label');
           if (batteryBadge) batteryBadge.innerText = batteryLabel;
           updateCalculation();
