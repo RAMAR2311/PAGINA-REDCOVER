@@ -11,6 +11,7 @@ const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_MASTER_PASSWORD || 'admin2026*';
 const JWT_SECRET = process.env.JWT_SECRET || 'redcover-jwt-secret-key-2026';
