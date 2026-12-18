@@ -128,10 +128,10 @@
         Condiciones de Lista de Precios a Recibir (Precios Máximos)
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-amber-950/90">
-        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 text-base">check_circle</span> Teléfonos que <strong>no tengan batería para cambio</strong>.</div>
         <div class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 text-base">check_circle</span> Teléfonos que <strong>no tengan avisos</strong> en el sistema.</div>
         <div class="flex items-center gap-2"><span class="material-symbols-outlined text-amber-600 text-base">battery_alert</span> Si la batería está por debajo del <strong>84%</strong>, baja <strong>$100.000 COP</strong>.</div>
-        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-base">info</span> <strong>Importante:</strong> valores mostrados son el <strong>precio máximo a recibir</strong>.</div>
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-red-600 text-base">cancel</span> <strong>No se reciben</strong> con <strong>daños en su carcasa ni pantalla rota</strong>.</div>
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-base">info</span> <strong>Importante:</strong> un asesor evaluará tu equipo y te dará el <strong>valor real al recibirlo</strong>.</div>
       </div>
     </div>
 
@@ -180,10 +180,10 @@
               <span class="text-xs font-black">84% o más</span>
               <span class="text-[10px] text-gray-600 font-medium">Aplica precio máximo</span>
             </button>
-            <button type="button" data-deduction="100000" data-label="< 84% (-$100.000, sin cambio)" class="canje-battery-btn p-3 rounded-2xl border border-gray-200 bg-white hover:border-gray-300 text-gray-700 text-center transition-all flex flex-col items-center gap-1 cursor-pointer">
+            <button type="button" data-deduction="100000" data-label="< 84% (-$100.000 COP)" class="canje-battery-btn p-3 rounded-2xl border border-gray-200 bg-white hover:border-gray-300 text-gray-700 text-center transition-all flex flex-col items-center gap-1 cursor-pointer">
               <span class="material-symbols-outlined text-xl text-amber-500">battery_5_bar</span>
               <span class="text-xs font-bold">Por debajo de 84%</span>
-              <span class="text-[10px] text-red-600 font-semibold">Baja $100.000 (sin aviso de cambio)</span>
+              <span class="text-[10px] text-red-600 font-semibold">Baja $100.000 (sin avisos en sistema)</span>
             </button>
           </div>
         </div>
@@ -214,7 +214,7 @@
             <button type="button" data-factor="0.70" data-label="Detalle visible" class="canje-condition-btn p-3 rounded-2xl border border-gray-200 bg-white hover:border-gray-300 text-gray-700 text-center transition-all flex flex-col items-center gap-1 cursor-pointer">
               <span class="material-symbols-outlined text-xl text-amber-500">warning</span>
               <span class="text-xs font-bold">Detalle visible</span>
-              <span class="text-[10px] text-gray-500 font-medium">Chasis / Vidrio</span>
+              <span class="text-[10px] text-gray-500 font-medium">Desgaste estético</span>
             </button>
           </div>
         </div>
@@ -262,7 +262,7 @@
               $3.200.000 COP
             </div>
             <div class="text-[11px] text-zinc-400 mt-1">
-              * Sujeto a revisión física en tienda (sin avisos ni batería para cambio).
+              * Guía de referencia: un asesor revisará tu equipo y te dará el valor real al recibirlo (no se reciben con avisos, daños en carcasa ni pantalla rota).
             </div>
           </div>
 

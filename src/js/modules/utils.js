@@ -123,7 +123,7 @@ async function verifyAdminSession() {
   }
 }
 
-const RETOMA_LIST_VERSION = '2026-12-v2';
+const RETOMA_LIST_VERSION = '2026-12-v3';
 
 const DEFAULT_RETOMA_DEVICES = [
   { name: 'iPhone 17 Pro Max (256 GB)', value: 3200000 },
@@ -272,8 +272,17 @@ function migrateLegacyCMSData(data) {
           answer: 'Ofrecemos retiro en tienda en nuestras sedes de San Andresito de la 38 — C.C. Caribe, Locales 136 y 197 (Lun a Sáb 9:30 AM - 7:30 PM | Dom y Festivos 10:00 AM - 5:00 PM) + envío coordinado directamente por WhatsApp (+57 311 833 2776) a Bogotá y toda Colombia.'
         };
       }
+      if (faq && faq.id === 'faq-canje' && typeof faq.answer === 'string' && faq.answer.includes('batería para cambio')) {
+        return {
+          ...faq,
+          answer: 'Cotizas tu iPhone (11 al 17) o Samsung Galaxy (S24 al S26 Ultra) como guía de precios máximos (hasta $3.200.000 COP). Recibimos equipos sin avisos del sistema, sin daños en su carcasa ni pantalla rota; si la batería está por debajo del 84% baja $100.000 COP. Un asesor revisará tu equipo y te dará el valor real al recibirlo, con borrado seguro frente a ti.'
+        };
+      }
       return faq;
     });
+  }
+  if (data.canjeConfig && typeof data.canjeConfig.desc === 'string' && data.canjeConfig.desc.includes('batería para cambio')) {
+    data.canjeConfig.desc = 'Guía de precios máximos de retoma. No se reciben equipos con avisos, daños en su carcasa ni pantalla rota (si la batería está por debajo del 84% baja $100.000 COP). Un asesor te dará el valor real al recibirlo.';
   }
   if (Array.isArray(data.deviceCategories)) {
     const requiredCats = [

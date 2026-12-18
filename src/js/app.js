@@ -1364,7 +1364,7 @@
         {
           id: 'faq-canje',
           question: '¿Cómo funciona el Plan Canje para entregar mi equipo actual?',
-          answer: 'Cotizas tu iPhone (11 al 17) o Samsung Galaxy (S24 al S26 Ultra) en Plan Canje usando nuestra guía de precios máximos (hasta $3.200.000 según modelo). Recibimos teléfonos sin avisos del sistema y sin batería para cambio; si la batería está por debajo del 84% baja $100.000. Al entregarlo realizamos revisión técnica y borrado seguro frente a ti.'
+          answer: 'Cotizas tu iPhone (11 al 17) o Samsung Galaxy (S24 al S26 Ultra) como guía de precios máximos (hasta $3.200.000 COP). Recibimos equipos sin avisos del sistema, sin daños en su carcasa ni pantalla rota; si la batería está por debajo del 84% baja $100.000 COP. Un asesor revisará tu equipo y te dará el valor real al recibirlo, con borrado seguro frente a ti.'
         },
         {
           id: 'faq-envios',
@@ -1842,7 +1842,7 @@
         badge: 'Renovación Inteligente RedCover',
         title: 'Plan Canje Oficial:',
         maxText: 'Recibe hasta $3.200.000 COP.',
-        desc: 'Guía de precios máximos de retoma. Recibimos teléfonos sin avisos y sin batería para cambio; si la batería está por debajo del 84% se descuentan $100.000 COP.',
+        desc: 'Guía de precios máximos de retoma. No se reciben equipos con avisos, daños en su carcasa ni pantalla rota (si la batería está por debajo del 84% baja $100.000 COP). Un asesor te dará el valor real al recibirlo.',
         devices: JSON.parse(JSON.stringify(DEFAULT_RETOMA_DEVICES))
       },
       stores: [

@@ -20,7 +20,7 @@ const DEFAULT_CMS_FAQS = [
   {
     id: 'faq-canje',
     question: '¿Cómo funciona el Plan Canje para entregar mi equipo actual?',
-    answer: 'Cotizas tu iPhone, MacBook o iPad actual en 3 pasos desde Plan Canje para obtener un bono estimado. Al entregarlo en tienda realizamos una revisión técnica de 10 minutos para validar batería, estética y que esté libre de iCloud o reportes, además de realizar el borrado seguro de tus datos.'
+    answer: 'Cotizas tu iPhone (11 al 17) o Samsung Galaxy (S24 al S26 Ultra) como guía de precios máximos (hasta $3.200.000 COP). Recibimos equipos sin avisos del sistema, sin daños en su carcasa ni pantalla rota; si la batería está por debajo del 84% baja $100.000 COP. Un asesor revisará tu equipo y te dará el valor real al recibirlo, con borrado seguro frente a ti.'
   },
   {
     id: 'faq-envios',
